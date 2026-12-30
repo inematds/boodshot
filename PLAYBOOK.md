@@ -26,6 +26,7 @@ boodshot/
 
 ```bash
 git clone https://github.com/inematds/boodshot && cd boodshot
+export KIT=$PWD      # pasta do kit
 python3 -m unittest discover -s testes
 ```
 
@@ -60,7 +61,7 @@ Confere: a sombra da xícara fica mais suave que na imagem anterior.
 
 ## Passo 5. Fazer a sua cena com a IA (🤖)
 
-Instale a skill (`cp -r skill/filme-3d-em-codigo ~/.claude/skills/`, a partir da pasta do kit), abra o Claude Code e cole:
+Instale a skill (`mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`), abra o Claude Code e cole:
 
 ```text
 Use a skill filme-3d-em-codigo. Quero uma cena 3D de 6 segundos: [conte a cena do seu jeito].
@@ -74,6 +75,7 @@ Confere: você viu e aprovou o rascunho antes do vídeo final.
 Precisa do Blender instalado. Rode o exemplo nos dois modos:
 
 ```bash
+cd "$KIT"
 blender -b -P filmes/passos_blender.py -- --saida /tmp/ruim --modo escorrega --so-dados
 python3 scripts/pe_firme.py /tmp/ruim/passos.json     # ESCORREGA: 39 de 47 quadros com o pé apoiado
 blender -b -P filmes/passos_blender.py -- --saida /tmp/bom --modo travado --so-dados
@@ -83,7 +85,6 @@ python3 scripts/pe_firme.py /tmp/bom/passos.json      # FIRME: 55 quadros com o 
 ## Passo 7. Comparar com o Blender no seu computador (⚙️, opcional)
 
 ```bash
-KIT=$PWD
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 python3 "$KIT/scripts/medir.py" --bloodshot "$PWD" --casos bloodshot-cpu,blender-cpu --saida /tmp/medida
 ```

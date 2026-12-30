@@ -26,6 +26,7 @@ boodshot/
 
 ```bash
 git clone https://github.com/inematds/boodshot && cd boodshot
+export KIT=$PWD      # kit folder
 python3 -m unittest discover -s testes
 ```
 
@@ -60,7 +61,7 @@ Check: the cup's shadow is softer than in the previous image.
 
 ## Step 5. Make your own scene with the AI (🤖)
 
-Install the skill (`cp -r skill/filme-3d-em-codigo ~/.claude/skills/`, from the kit folder), open Claude Code, and paste:
+Install the skill (`mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`, from the kit folder), open Claude Code, and paste:
 
 ```text
 Use the filme-3d-em-codigo skill. I want a 6-second 3D scene: [describe the scene in your own words].
@@ -74,6 +75,7 @@ Check: you saw and approved the draft before the final video.
 Requires Blender to be installed. Run the example in both modes:
 
 ```bash
+cd "$KIT"
 blender -b -P filmes/passos_blender.py -- --saida /tmp/ruim --modo escorrega --so-dados
 python3 scripts/pe_firme.py /tmp/ruim/passos.json     # ESCORREGA (sliding): 39 of 47 frames with a planted foot
 blender -b -P filmes/passos_blender.py -- --saida /tmp/bom --modo travado --so-dados
@@ -83,7 +85,6 @@ python3 scripts/pe_firme.py /tmp/bom/passos.json      # FIRME (steady): 55 frame
 ## Step 7. Compare with Blender on your computer (⚙️, optional)
 
 ```bash
-KIT=$PWD
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 python3 "$KIT/scripts/medir.py" --bloodshot "$PWD" --casos bloodshot-cpu,blender-cpu --saida /tmp/medida
 ```

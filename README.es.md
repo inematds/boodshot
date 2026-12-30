@@ -55,6 +55,8 @@ En el procesador, Bloodshot fue cerca de 1,5 veces más rápido. Es una escena s
 
 - Bloodshot: https://github.com/anomalyco/bloodshot
 - Blood, el lenguaje: https://github.com/anomalyco/blood y https://blood-lang.org
+- Skill: https://github.com/anomalyco/bloodshot/blob/dev/skills/bloodshot/SKILL.md
+- Releases: https://github.com/anomalyco/bloodshot/releases · https://github.com/anomalyco/blood/releases
 - Blender: https://www.blender.org
 
 ---
@@ -72,7 +74,7 @@ source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 ./target/celadon --still target/xicara.png --at f57
 ```
 
-Para usar la skill en Claude Code, copia la carpeta: `cp -r skill/filme-3d-em-codigo ~/.claude/skills/`. Para desinstalar, borra la carpeta del instalador.
+Para usar la skill en Claude Code, copia la carpeta: `mkdir -p ~/.claude/skills && cp -r skill/filme-3d-em-codigo ~/.claude/skills/`. Para desinstalar, borra la carpeta del instalador.
 
 ## El proceso, de principio a fin
 
