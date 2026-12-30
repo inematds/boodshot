@@ -66,7 +66,7 @@ No processador, o Bloodshot foi cerca de 1,5 vez mais rápido. É uma cena simpl
 Pré-requisitos no Linux: `git`, `curl`, `unzip`, Python 3.10 ou mais novo e conda, mamba ou micromamba. Testado em Linux arm64. Em Linux x86_64 o instalador usa os pacotes equivalentes, mas não foi testado. No Mac com chip Apple o caminho oficial é `brew install anomalyco/tap/bloodshot`, também não testado por nós.
 
 ```bash
-git clone https://github.com/inematds/boodshot && cd boodshot
+git clone https://github.com/inematds/boodshot && cd boodshot && export KIT=$PWD
 python3 -m unittest discover -s testes      # testes do kit, sem internet
 scripts/instalar.sh                         # cerca de 2,5 GB em ~/.local/share/filme-3d-em-codigo
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
@@ -74,7 +74,7 @@ source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 ./target/celadon --still target/xicara.png --at f57
 ```
 
-Para usar a skill no Claude Code, copie a pasta: `mkdir -p ~/.claude/skills && cp -r skill/filme-3d-em-codigo ~/.claude/skills/`. Para desinstalar, apague a pasta do instalador.
+Para usar a skill no Claude Code, copie a pasta: `mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`. Para desinstalar, apague a pasta do instalador.
 
 ## O processo, do início ao fim
 

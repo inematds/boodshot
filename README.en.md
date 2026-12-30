@@ -25,7 +25,7 @@ Before the final video, show me a draft with three images: beginning, middle and
 
 ## How much it costs
 
-The guide, the kit, Bloodshot and Blender are free. Rendering runs on your computer, with no charge per video. You need to already have a Claude Code or Codex subscription: the conversation uses up your plan's usage limit. Check the price on the official website.
+The guide, the kit, Bloodshot and Blender are free. Rendering runs on your computer, with no charge per video. You need to already have a Claude Code or Codex subscription: the conversation counts toward your plan's usage limit. Check the price on the official website.
 
 ## What's in the kit
 
@@ -36,7 +36,7 @@ This kit helps you turn a moment that is hard to film into a 3D scene. For that,
 - **[Foot checker](scripts/pe_firme.py)**: finds the foot that slides when the character walks.
 - **[Walking figure](filmes/passos_blender.py)**: the same walk done wrong and right, so you can see the difference ([video](prova/caminhada-lado-a-lado.mp4)).
 - **[The same scene in Blender](comparativo/xicara_blender.py)** and the **[meter](scripts/medir.py)**: to compare the two on your computer.
-- **[Playbook](PLAYBOOK.md)** and **[tests](testes/test_kit.py)**: how to build everything from scratch and check it.
+- **[Playbook](PLAYBOOK.en.md)** and **[tests](testes/test_kit.py)**: how to build everything from scratch and check it.
 
 ## What we measured
 
@@ -66,7 +66,7 @@ On the processor, Bloodshot was about 1.5 times faster. This is a simple scene o
 Prerequisites on Linux: `git`, `curl`, `unzip`, Python 3.10 or newer and conda, mamba or micromamba. Tested on Linux arm64. On Linux x86_64 the installer uses the equivalent packages, but it has not been tested. On a Mac with an Apple chip the official route is `brew install anomalyco/tap/bloodshot`, also not tested by us.
 
 ```bash
-git clone https://github.com/inematds/boodshot && cd boodshot
+git clone https://github.com/inematds/boodshot && cd boodshot && export KIT=$PWD
 python3 -m unittest discover -s testes      # kit tests, no internet needed
 scripts/instalar.sh                         # about 2.5 GB in ~/.local/share/filme-3d-em-codigo
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
@@ -74,7 +74,7 @@ source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 ./target/celadon --still target/xicara.png --at f57
 ```
 
-To use the skill in Claude Code, copy the folder: `mkdir -p ~/.claude/skills && cp -r skill/filme-3d-em-codigo ~/.claude/skills/`. To uninstall, delete the installer's folder.
+To use the skill in Claude Code, copy the folder: `mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`. To uninstall, delete the installer's folder.
 
 ## The process, from start to finish
 

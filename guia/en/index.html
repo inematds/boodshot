@@ -602,28 +602,28 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 </div><figure><img alt="Red glass drop on a movie clapperboard, with blocks of light forming a cup" height="505" loading="lazy" src="../assets/parte-1.jpg" width="900"></figure></div>
 <div class="lab">
 <h4>Change one thing in the scene and see what gets redone</h4>
-<div class="ops" data-grupo role="group" aria-label="what you change"><button type="button" data-ver="luz">The width of the light</button><button type="button" data-ver="cena">The shape of the cup</button><button type="button" data-ver="nada">Nothing, just run it again</button></div>
+<div class="ops" data-grupo role="group" aria-label="what you change"><button type="button" data-ver="luz">The width of the light</button><button type="button" data-ver="cena">The shape of the cup</button><button type="button" data-ver="nada">Nothing, I just run it again</button></div>
 <div aria-live="polite">
-<div class="cx" data-caso="luz"><h5>Nothing gets prepared again</h5><p>The film can leave some settings for you to adjust by hand. In the cup example, the width of the light is one of them: change the number and you get a different image.</p></div>
+<div class="cx" data-caso="luz"><h5>Nothing gets prepared again</h5><p>The film can leave some settings open for you to adjust. In the cup example, the width of the light is one of them: change the number and you get a new image.</p></div>
 <div class="cx" data-caso="cena"><h5>Only what changed gets checked</h5><p>Blood remembers what it has already checked. In Blood's own code, with 3.6 million lines, the team says checking one changed line took about 0.2 seconds.</p></div>
-<div class="cx" data-caso="nada"><h5>You get the same image</h5><p>The project promises that each frame always comes out the same. That's why you can redo one piece of the video without touching the rest.</p></div>
+<div class="cx" data-caso="nada"><h5>You get the same image</h5><p>The project promises that each frame always comes out the same. That way, you can redo one part of the video without touching the rest.</p></div>
 </div>
 </div>
 <div class="faca-cab"><p class="kicker">How to do it</p>
 <h4 class="faca-t">See the first 3D image come out of the code</h4></div>
 <ol class="faz">
-<li><div><h5>You ask the AI</h5><p>“Install Bloodshot with the kit and run the test. Ask for my OK first.”</p></div><div><h5>What you see</h5><p><code>CLEAN</code>: the test film passed the check. On Windows, skip this prompt and use the next one with Blender.</p></div><div><h5>If it goes wrong</h5><p>If it stops before that, ask the AI to read the “Quando der errado” box in the playbook.</p></div></li>
-<li><div><h5>You ask the AI</h5><p>“Make three images of the cup: beginning, middle, and end.” On Windows: “Make the kit's cup in Blender, in three images.”</p></div><div><h5>What you see</h5><p>Three image files, and the AI tells you which folder they're in.</p></div><div><h5>If it goes wrong</h5><p>Image too dark or cut off: ask to adjust the camera and light before making the video.</p></div></li>
+<li><div><h5>You ask the AI</h5><p>“Install Bloodshot using the kit and run the test. Ask for my OK first.”</p></div><div><h5>You see</h5><p><code>CLEAN</code>: the test film passed the check. On Windows, skip this prompt and use the next one with Blender.</p></div><div><h5>If something goes wrong</h5><p>If it stops before that, ask the AI to read the “When things go wrong” box in the playbook.</p></div></li>
+<li><div><h5>You ask the AI</h5><p>“Create three images of the cup: beginning, middle, and end.” On Windows: “Check that Blender is installed and create three images with the kit's comparativo/xicara_blender.py.”</p></div><div><h5>You see</h5><p>Three image files, and the AI tells you which folder they're in.</p></div><div><h5>If something goes wrong</h5><p>Image too dark or cut off: ask for changes to the camera and light before making the video.</p></div></li>
 </ol>
-<div class="quiz"><h4>Check that it's clear</h4>
+<div class="quiz"><h4>Check that it makes sense</h4>
 <p>Bia wants to change only the light in a finished scene. What should Bia ask for?</p>
-<div class="ops"><button type="button" data-q="ok|Right. One image shows whether the light looks good, in seconds.">Change the light and view one image</button><button type="button" data-q="Not yet. The whole video takes a while; check one image first.">Redo the whole video</button><button type="button" data-q="No need. The light is a number inside the scene.">Switch to another program</button></div>
+<div class="ops"><button type="button" data-q="ok|Right. One image shows whether the light looks good, in seconds.">Change the light and view one image</button><button type="button" data-q="Not yet. The whole video takes a long time; check one image first.">Make the whole video again</button><button type="button" data-q="No need. The light is a number inside the scene.">Switch to another program</button></div>
 <p class="dito" aria-live="polite"></p></div>
-<div class="fundo"><h4>Dig deeper</h4>
+<div class="fundo"><h4>Digging deeper</h4>
 <details><summary>Was Blood made just for AI?</summary><p>No. The team describes Blood as a general-purpose language. What helps the AI is the fast checking: it changes the code many times and waits less each time.</p></details>
-<details><summary>Is it ready for serious work?</summary><p>Use it with care. Both projects warn that they will change a lot before version 1.0. The kit locks in the version we tested, so an update won't break your scene.</p></details>
+<details><summary>Can I use it for serious work yet?</summary><p>Yes, with care. Both projects warn that a lot will change before version 1.0. The kit locks in the version we tested, so an update won't break your scene.</p></details>
 </div>
-<p class="analogia"><b>Like in everyday life:</b> it's the difference between painting a picture and writing a recipe. If you have the recipe, you can change one ingredient and make it again.</p>
+<p class="analogia"><b>Like in everyday life:</b> it's the difference between painting a picture and writing a recipe. With a recipe, you can change one ingredient and make it again.</p>
 <p class="guarde"><span>Remember this</span> In Bloodshot, the scene is text. Change the text and you change the film.</p>
 </article>
 
@@ -671,7 +671,7 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <h3 class="p-tit" id="p3h">How do you make a character walk without sliding?</h3>
 <p class="resposta">Nothing gives away amateur 3D like a foot sliding on the ground. <b>The main rule: once a foot touches down, it stays locked until it lifts off.</b> The kit includes a checker that finds the frame where the foot slips.</p>
 </div><figure><img alt="Two figures walking side by side over lines on the ground, one with a slipping foot and the other with a firm foot" height="505" loading="lazy" src="../assets/parte-3.jpg" width="900"></figure></div>
-<figure class="largo"><video controls loop muted playsinline preload="metadata" poster="assets/parte-3.jpg" src="../assets/caminhada.mp4" style="width:100%;border-radius:14px" aria-label="Figure with a slipping foot on the left and with a locked foot on the right"></video><figcaption class="mut">On the left, the foot slips. On the right, it is locked. Watch the lines on the ground.</figcaption></figure>
+<figure class="largo"><video controls loop muted playsinline preload="metadata" poster="../assets/parte-3.jpg" src="../assets/caminhada.mp4" style="width:100%;border-radius:14px" aria-label="Figure with a slipping foot on the left and with a locked foot on the right"></video><figcaption class="mut">On the left, the foot slips. On the right, it is locked. Watch the lines on the ground.</figcaption></figure>
 <div class="lab">
 <h4>Turn on each rule and see what it fixes</h4>
 <div class="ops" data-grupo role="group" aria-label="the rule"><button type="button" data-ver="pe">Locked foot</button><button type="button" data-ver="in">Leaning body</button><button type="button" data-ver="br">Opposite arm</button><button type="button" data-ver="ca">Steady head</button></div>
@@ -689,7 +689,7 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <li><div><h5>You ask the AI</h5><p>“Run the kit's foot checker on every frame and fix it until it passes.”</p></div><div><h5>What you see</h5><p><code>FIRME</code>, with no slips at all.</p></div><div><h5>If it goes wrong</h5><p>If you get <code>ESCORREGA</code>, it shows the foot, the frame, and how many centimeters it moved.</p></div></li>
 </ol>
 <div class="quiz"><h4>Check that it makes sense</h4>
-<p>The checker says: <code>pé esq, quadro 1: andou 4.1 cm</code>. What does that mean?</p>
+<p>The checker says: <code>pé esq, quadro 1: andou 4.1 cm</code> (left foot, frame 1: moved 4.1 cm). What does that mean?</p>
 <div class="ops"><button type="button" data-q="No. The problem isn't the step size. It's the foot moving while planted.">The whole step is only 4 cm</button><button type="button" data-q="ok|Right. The eye reads that slide as skating.">The planted foot slid 4 cm</button><button type="button" data-q="No. A foot in the air doesn't count.">The foot was 4 cm too high</button></div>
 <p class="dito" aria-live="polite"></p></div>
 <div class="fundo"><h4>Dig deeper</h4>
@@ -756,10 +756,10 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 </div>
 <div class="cu-t"><table>
 <tr><th>Step</th><th>Who does it</th><th>What it uses</th><th>Where to switch models</th></tr>
-<tr><td data-l="Etapa">Chat, fill out the profile, and write the scene</td><td data-l="Quem faz">🧠 Claude Code or Codex</td><td data-l="O que gasta">your plan's limit</td><td data-l="Onde se troca o modelo">the model in your open session</td></tr>
-<tr><td data-l="Etapa">Install Bloodshot</td><td data-l="Quem faz">⚙️ installer</td><td data-l="O que gasta">2.5 GB of disk space</td><td data-l="Onde se troca o modelo">no model used</td></tr>
-<tr><td data-l="Etapa">Make the preview and the video</td><td data-l="Quem faz">⚙️ Bloodshot or Blender</td><td data-l="O que gasta">computer time</td><td data-l="Onde se troca o modelo">no model used</td></tr>
-<tr><td data-l="Etapa">Check the foot and time it</td><td data-l="Quem faz">⚙️ Python</td><td data-l="O que gasta">nothing</td><td data-l="Onde se troca o modelo">no model used</td></tr>
+<tr><td data-l="Step">Chat, fill out the profile, and write the scene</td><td data-l="Who does it">🧠 Claude Code or Codex</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to switch models">the model in your open session</td></tr>
+<tr><td data-l="Step">Install Bloodshot</td><td data-l="Who does it">⚙️ installer</td><td data-l="What it uses">2.5 GB of disk space</td><td data-l="Where to switch models">no model used</td></tr>
+<tr><td data-l="Step">Make the preview and the video</td><td data-l="Who does it">⚙️ Bloodshot or Blender</td><td data-l="What it uses">computer time</td><td data-l="Where to switch models">no model used</td></tr>
+<tr><td data-l="Step">Check the foot and time it</td><td data-l="Who does it">⚙️ Python</td><td data-l="What it uses">nothing</td><td data-l="Where to switch models">no model used</td></tr>
 </table></div>
 </div></section>
 
@@ -771,21 +771,19 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <div class="duas">
 <div class="bloco"><h3>You need</h3>
 <ul class="lista sim">
-<li><div><strong>Linux for the kit's installer.</strong><span>Tested on Linux with an ARM processor. It should work on regular (x86) Linux, but we haven't tested it.</span></div></li>
-<li><div><strong>Mac with an Apple chip: official route.</strong><span>Bloodshot itself has a Mac installation. We haven't tested it.</span></div></li>
-<li><div><strong>Windows: Blender.</strong><span>The AI's instructions work for both programs.</span></div></li>
-<li><div><strong>Claude Code or Codex.</strong><span>These are AIs that write files and run programs on your computer, using your license.</span></div></li>
+<li><div><strong>Linux for the kit's installer.</strong><span>Tested on Linux with an ARM processor. It should work on regular Linux (64-bit, x86_64), but we haven't tested it.</span></div></li>
+<li><div><strong>Mac with an Apple chip: official route.</strong><span>Bloodshot itself can be installed on a Mac. We haven't tested it.</span></div></li>
+<li><div><strong>Windows: Blender.</strong><span>The AI's script works for both programs.</span></div></li>
+<li><div><strong>Claude Code or Codex.</strong><span>These are AIs that write files and run programs on your computer, with your permission.</span></div></li>
 </ul></div>
 <div class="bloco"><h3>The kit doesn't promise</h3>
 <ul class="lista">
-<li><div><strong>A movie on the first prompt.</strong><span>You'll need to adjust the draft a few times.</span></div></li>
+<li><div><strong>Movie quality on the first prompt.</strong><span>You will adjust the draft a few times.</span></div></li>
 <li><div><strong>A realistic person.</strong><span>With code alone, use a puppet, a silhouette, or an object.</span></div></li>
-<li><div><strong>A set time.</strong><span>It depends on the scene and the computer. That's why we measure one frame first.</span></div></li>
+<li><div><strong>A set time.</strong><span>It depends on the scene and the computer. That's why we time one frame first.</span></div></li>
 </ul></div>
 </div>
 </div></section>
-
-
 
 <section id="kit"><div class="wrap">
 <p class="kicker">What's in the kit</p>
@@ -901,7 +899,7 @@ Before the final video, show me a draft with three images: beginning, middle, an
 
 <section class="fecho"><div class="wrap">
 <h2>What scene have you always wanted to show but could never film?</h2>
-<p>The Bloodshot na Prática kit is free at inema.club, right on the web.</p>
+<p>The Bloodshot in Practice kit is free at inema.club, right on the web.</p>
 <div class="cta"><a class="btn" href="#comecar">Copy the prompt and start</a></div>
 <p class="tresv"><a href="https://github.com/inematds/boodshot/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">Build from scratch (playbook)</a> · <a href="https://github.com/inematds/boodshot" target="_blank" rel="noopener">The kit on GitHub</a></p>
 </div></section>

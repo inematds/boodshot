@@ -36,7 +36,7 @@ Este kit te sirve para transformar un momento difícil de filmar en una escena 3
 - **[Verificador de pisada](scripts/pe_firme.py)**: detecta el pie que resbala cuando el personaje camina.
 - **[Muñeco caminando](filmes/passos_blender.py)**: la misma caminata mal hecha y bien hecha, para que veas la diferencia ([video](prova/caminhada-lado-a-lado.mp4)).
 - **[La misma escena en Blender](comparativo/xicara_blender.py)** y el **[medidor](scripts/medir.py)**: para comparar los dos en tu computadora.
-- **[Playbook](PLAYBOOK.md)** y **[pruebas](testes/test_kit.py)**: cómo montar todo desde cero y comprobarlo.
+- **[Playbook](PLAYBOOK.es.md)** y **[pruebas](testes/test_kit.py)**: cómo montar todo desde cero y comprobarlo.
 
 ## Lo que medimos
 
@@ -66,7 +66,7 @@ En el procesador, Bloodshot fue cerca de 1,5 veces más rápido. Es una escena s
 Requisitos previos en Linux: `git`, `curl`, `unzip`, Python 3.10 o más reciente y conda, mamba o micromamba. Probado en Linux arm64. En Linux x86_64 el instalador usa los paquetes equivalentes, pero no se ha probado. En una Mac con chip Apple el camino oficial es `brew install anomalyco/tap/bloodshot`, que tampoco hemos probado.
 
 ```bash
-git clone https://github.com/inematds/boodshot && cd boodshot
+git clone https://github.com/inematds/boodshot && cd boodshot && export KIT=$PWD
 python3 -m unittest discover -s testes      # pruebas del kit, sin internet
 scripts/instalar.sh                         # cerca de 2,5 GB en ~/.local/share/filme-3d-em-codigo
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
@@ -74,7 +74,7 @@ source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 ./target/celadon --still target/xicara.png --at f57
 ```
 
-Para usar la skill en Claude Code, copia la carpeta: `mkdir -p ~/.claude/skills && cp -r skill/filme-3d-em-codigo ~/.claude/skills/`. Para desinstalar, borra la carpeta del instalador.
+Para usar la skill en Claude Code, copia la carpeta: `mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`. Para desinstalar, borra la carpeta del instalador.
 
 ## El proceso, de principio a fin
 

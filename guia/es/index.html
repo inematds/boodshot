@@ -598,33 +598,33 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <article class="parte" id="parte-1" aria-labelledby="p1h">
 <div class="p-topo"><div>
 <h3 class="p-tit" id="p1h">¿Qué son Blood y Bloodshot?</h3>
-<p class="resposta">Blood es un lenguaje de programación nuevo, del equipo de OpenCode. <b>Bloodshot es un estudio de cine hecho con ese lenguaje: toda la escena es código.</b> No hay ningún botón que pulsar. Tu IA escribe, revisa y cambia la escena, y tú solo conversas.</p>
+<p class="resposta">Blood es un lenguaje de programación nuevo, del equipo de OpenCode. <b>Bloodshot es un estudio de cine hecho con él: toda la escena es código.</b> No hay ningún botón para hacer clic. Tu IA escribe, revisa y cambia la escena, y solo conversas.</p>
 </div><figure><img alt="Gota roja de vidrio sobre una claqueta de cine, con bloques de luz que forman una taza" height="505" loading="lazy" src="../assets/parte-1.jpg" width="900"></figure></div>
 <div class="lab">
-<h4>Cambia algo en la escena y mira qué se vuelve a hacer</h4>
-<div class="ops" data-grupo role="group" aria-label="qué cambias"><button type="button" data-ver="luz">El ancho de la luz</button><button type="button" data-ver="cena">La forma de la taza</button><button type="button" data-ver="nada">Nada, solo repito</button></div>
+<h4>Cambia una cosa en la escena y mira qué se vuelve a hacer</h4>
+<div class="ops" data-grupo role="group" aria-label="lo que cambias"><button type="button" data-ver="luz">El ancho de la luz</button><button type="button" data-ver="cena">La forma de la taza</button><button type="button" data-ver="nada">Nada, solo repito</button></div>
 <div aria-live="polite">
 <div class="cx" data-caso="luz"><h5>No se prepara nada de nuevo</h5><p>La película puede dejar ajustes a mano. En el ejemplo de la taza, el ancho de la luz es uno de ellos: cambias el número y sale otra imagen.</p></div>
 <div class="cx" data-caso="cena"><h5>Solo se revisa lo que cambió</h5><p>Blood guarda lo que ya revisó. En el código del propio Blood, con 3,6 millones de líneas, el equipo dice que revisar una línea modificada tomó cerca de 0,2 segundos.</p></div>
-<div class="cx" data-caso="nada"><h5>Sale la misma imagen</h5><p>El proyecto promete que cada cuadro sale siempre igual. Por eso se puede rehacer una parte del video sin tocar el resto.</p></div>
+<div class="cx" data-caso="nada"><h5>Sale la misma imagen</h5><p>El proyecto promete que cada cuadro siempre sale igual. Por eso puedes volver a hacer una parte del video sin tocar el resto.</p></div>
 </div>
 </div>
 <div class="faca-cab"><p class="kicker">Cómo hacerlo</p>
 <h4 class="faca-t">Mira cómo sale del código la primera imagen 3D</h4></div>
 <ol class="faz">
-<li><div><h5>Tú le pides a la IA</h5><p>“Instala Bloodshot con el kit y ejecuta la prueba. Pide mi permiso antes.”</p></div><div><h5>Aparece</h5><p><code>CLEAN</code>: la película de prueba pasó la revisión. En Windows, sáltate esta instrucción y usa la siguiente con Blender.</p></div><div><h5>Si algo sale mal</h5><p>Si se detiene antes, pídele a la IA que lea el recuadro “Quando der errado” del playbook.</p></div></li>
-<li><div><h5>Tú le pides a la IA</h5><p>“Genera tres imágenes de la taza: inicio, mitad y final.” En Windows: “Genera la taza del kit en Blender, en tres imágenes.”</p></div><div><h5>Aparece</h5><p>Tres archivos de imagen, y la IA te dice en qué carpeta.</p></div><div><h5>Si algo sale mal</h5><p>Imagen oscura o cortada: pide que ajuste la cámara y la luz antes de hacer el video.</p></div></li>
+<li><div><h5>Le pides a la IA</h5><p>“Instala Bloodshot con el kit y ejecuta la prueba. Pide mi sí antes.”</p></div><div><h5>Aparece</h5><p><code>CLEAN</code>: la película de prueba pasó la revisión. En Windows, salta esta instrucción y usa la siguiente con Blender.</p></div><div><h5>Si algo sale mal</h5><p>Si se detiene antes, pídele a la IA que lea el cuadro “Cuando algo falle” del playbook.</p></div></li>
+<li><div><h5>Le pides a la IA</h5><p>“Genera tres imágenes de la taza: inicio, mitad y final.” En Windows: “Revisa si Blender está instalado y genera tres imágenes con el comparativo/xicara_blender.py del kit.”</p></div><div><h5>Aparece</h5><p>Tres archivos de imagen, y la IA dice en qué carpeta.</p></div><div><h5>Si algo sale mal</h5><p>Imagen oscura o cortada: pide que ajuste la cámara y la luz antes de hacer el video.</p></div></li>
 </ol>
 <div class="quiz"><h4>Comprueba si quedó claro</h4>
 <p>Bia quiere cambiar solo la luz de una escena lista. ¿Qué pide?</p>
-<div class="ops"><button type="button" data-q="ok|Correcto. Una imagen muestra en segundos si la luz quedó bien.">Cambiar la luz y ver una imagen</button><button type="button" data-q="Todavía no. El video completo tarda; primero revisa una imagen.">Rehacer el video completo</button><button type="button" data-q="No hace falta. La luz es un número dentro de la escena.">Cambiar a otro programa</button></div>
+<div class="ops"><button type="button" data-q="ok|Correcto. Una imagen muestra en segundos si la luz quedó bien.">Cambiar la luz y ver una imagen</button><button type="button" data-q="Todavía no. El video completo tarda; primero revisa una imagen.">Hacer de nuevo todo el video</button><button type="button" data-q="No hace falta. La luz es un número dentro de la escena.">Cambiar a otro programa</button></div>
 <p class="dito" aria-live="polite"></p></div>
 <div class="fundo"><h4>Más a fondo</h4>
 <details><summary>¿Blood se creó solo para la IA?</summary><p>No. El equipo describe Blood como un lenguaje de uso general. Lo que ayuda a la IA es la revisión rápida: cambia el código muchas veces y espera menos cada vez.</p></details>
-<details><summary>¿Ya se puede usar en un trabajo serio?</summary><p>Con cuidado. Los dos proyectos avisan que van a cambiar mucho antes de la versión 1.0. El kit deja fija la versión que probamos, para que tu escena no se rompa con una actualización.</p></details>
+<details><summary>¿Ya se puede usar en un trabajo serio?</summary><p>Con cuidado. Los dos proyectos avisan que cambian mucho antes de la versión 1.0. El kit fija la versión que probamos, para que tu escena no se rompa con una actualización.</p></details>
 </div>
-<p class="analogia"><b>Como en el día a día:</b> es la diferencia entre pintar un cuadro y escribir una receta. Quien tiene la receta cambia un ingrediente y la prepara de nuevo.</p>
-<p class="guarde"><span>Recuerda esto</span> En Bloodshot, la escena es un texto. Si cambias el texto, cambia la película.</p>
+<p class="analogia"><b>Como en el día a día:</b> es la diferencia entre pintar un cuadro y escribir una receta. Quien tiene la receta cambia un ingrediente y la vuelve a hacer.</p>
+<p class="guarde"><span>Recuerda esto</span> En Bloodshot, la escena es un texto. Cambiar el texto cambia la película.</p>
 </article>
 
 <article class="parte" id="parte-2" aria-labelledby="p2h">
@@ -671,7 +671,7 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <h3 class="p-tit" id="p3h">¿Cómo hacer que un personaje camine sin resbalar?</h3>
 <p class="resposta">Lo que más delata un 3D de principiante es el pie que se desliza por el suelo. <b>La regla principal: el pie que toca el suelo queda fijo hasta que se levanta.</b> El kit trae un verificador que encuentra el cuadro donde el pie resbala.</p>
 </div><figure><img alt="Dos muñecos caminan lado a lado sobre líneas en el suelo, uno con el pie que resbala y otro con el pie firme" height="505" loading="lazy" src="../assets/parte-3.jpg" width="900"></figure></div>
-<figure class="largo"><video controls loop muted playsinline preload="metadata" poster="assets/parte-3.jpg" src="../assets/caminhada.mp4" style="width:100%;border-radius:14px" aria-label="Muñeco con el pie que resbala, a la izquierda, y con el pie fijo, a la derecha"></video><figcaption class="mut">A la izquierda, el pie resbala. A la derecha, está fijo. Mira las rayas del suelo.</figcaption></figure>
+<figure class="largo"><video controls loop muted playsinline preload="metadata" poster="../assets/parte-3.jpg" src="../assets/caminhada.mp4" style="width:100%;border-radius:14px" aria-label="Muñeco con el pie que resbala, a la izquierda, y con el pie fijo, a la derecha"></video><figcaption class="mut">A la izquierda, el pie resbala. A la derecha, está fijo. Mira las rayas del suelo.</figcaption></figure>
 <div class="lab">
 <h4>Activa cada regla y mira qué arregla</h4>
 <div class="ops" data-grupo role="group" aria-label="la regla"><button type="button" data-ver="pe">Pie fijo</button><button type="button" data-ver="in">Cuerpo inclinado</button><button type="button" data-ver="br">Brazo contrario</button><button type="button" data-ver="ca">Cabeza estable</button></div>
@@ -686,10 +686,10 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <h4 class="faca-t">Pide un movimiento que parezca real</h4></div>
 <ol class="faz">
 <li><div><h5>Le pides a la IA</h5><p>“Cuando el pie toque el suelo, déjalo fijo hasta que se levante. Inclina el cuerpo hacia adelante, mueve los brazos al contrario de las piernas y mantén la cabeza estable.”</p></div><div><h5>Aparece</h5><p>Un borrador del personaje caminando.</p></div><div><h5>Si sale mal</h5><p>Si todavía parece que patina, pasa a la siguiente instrucción.</p></div></li>
-<li><div><h5>Le pides a la IA</h5><p>“Ejecuta el verificador de pies del kit en todos los cuadros y corrige hasta que pase.”</p></div><div><h5>Aparece</h5><p><code>FIRME</code>, sin ningún resbalón.</p></div><div><h5>Si sale mal</h5><p>Si sale <code>RESBALA</code>, te muestra el pie, el cuadro y cuántos centímetros se movió.</p></div></li>
+<li><div><h5>Le pides a la IA</h5><p>“Ejecuta el verificador de pies del kit en todos los cuadros y corrige hasta que pase.”</p></div><div><h5>Aparece</h5><p><code>FIRME</code>, sin ningún resbalón.</p></div><div><h5>Si sale mal</h5><p>Si sale <code>ESCORREGA</code> (resbala), te muestra el pie, el cuadro y cuántos centímetros se movió.</p></div></li>
 </ol>
 <div class="quiz"><h4>Comprueba si quedó claro</h4>
-<p>El verificador dice: <code>pie izq, cuadro 1: se movió 4,1 cm</code>. ¿Qué significa eso?</p>
+<p>El verificador dice: <code>pé esq, quadro 1: andou 4.1 cm</code> (pie izquierdo, cuadro 1: se movió 4,1 cm). ¿Qué significa eso?</p>
 <div class="ops"><button type="button" data-q="No. El problema no es el tamaño del paso, sino que el pie se mueva mientras está apoyado.">El paso completo mide solo 4 cm</button><button type="button" data-q="ok|Correcto. Ese deslizamiento es lo que el ojo nota como patinaje.">El pie apoyado se deslizó 4 cm</button><button type="button" data-q="No. El pie en el aire no cuenta.">El pie quedó 4 cm demasiado alto</button></div>
 <p class="dito" aria-live="polite"></p></div>
 <div class="fundo"><h4>Más a fondo</h4>
@@ -756,10 +756,10 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 </div>
 <div class="cu-t"><table>
 <tr><th>Etapa</th><th>Quién la hace</th><th>Qué gasta</th><th>Dónde se cambia el modelo</th></tr>
-<tr><td data-l="Etapa">Conversar, armar la ficha y escribir la escena</td><td data-l="Quem faz">🧠 Claude Code o Codex</td><td data-l="O que gasta">límite de tu plan</td><td data-l="Onde se troca o modelo">el modelo de la sesión abierta</td></tr>
-<tr><td data-l="Etapa">Instalar Bloodshot</td><td data-l="Quem faz">⚙️ instalador</td><td data-l="O que gasta">2,5 GB de disco</td><td data-l="Onde se troca o modelo">no usa modelo</td></tr>
-<tr><td data-l="Etapa">Hacer la vista previa y el video</td><td data-l="Quem faz">⚙️ Bloodshot o Blender</td><td data-l="O que gasta">tiempo de la computadora</td><td data-l="Onde se troca o modelo">no usa modelo</td></tr>
-<tr><td data-l="Etapa">Revisar el pie y medir el tiempo</td><td data-l="Quem faz">⚙️ Python</td><td data-l="O que gasta">nada</td><td data-l="Onde se troca o modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Conversar, armar la ficha y escribir la escena</td><td data-l="Quién la hace">🧠 Claude Code o Codex</td><td data-l="Qué gasta">límite de tu plan</td><td data-l="Dónde se cambia el modelo">el modelo de la sesión abierta</td></tr>
+<tr><td data-l="Etapa">Instalar Bloodshot</td><td data-l="Quién la hace">⚙️ instalador</td><td data-l="Qué gasta">2,5 GB de disco</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Hacer la vista previa y el video</td><td data-l="Quién la hace">⚙️ Bloodshot o Blender</td><td data-l="Qué gasta">tiempo de la computadora</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Revisar el pie y medir el tiempo</td><td data-l="Quién la hace">⚙️ Python</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
 </table></div>
 </div></section>
 
@@ -771,21 +771,19 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <div class="duas">
 <div class="bloco"><h3>Necesitas</h3>
 <ul class="lista sim">
-<li><div><strong>Linux para el instalador del kit.</strong><span>Lo probamos en Linux con procesador ARM. En Linux común (x86) debería funcionar, pero no lo probamos.</span></div></li>
-<li><div><strong>Mac con chip Apple: camino oficial.</strong><span>El propio Bloodshot tiene instalación para Mac. No la probamos.</span></div></li>
+<li><div><strong>Linux para el instalador del kit.</strong><span>Probado en Linux con procesador ARM. En un Linux común (64 bits, x86_64) debería funcionar, pero no lo probamos.</span></div></li>
+<li><div><strong>Mac con chip de Apple: vía oficial.</strong><span>El propio Bloodshot tiene instalación para Mac. No la probamos.</span></div></li>
 <li><div><strong>Windows: Blender.</strong><span>El guion de la IA sirve para los dos programas.</span></div></li>
-<li><div><strong>Claude Code o Codex.</strong><span>Son IAs que escriben archivos y ejecutan programas en tu computadora, con tu licencia.</span></div></li>
+<li><div><strong>Claude Code o Codex.</strong><span>Son IA que escriben archivos y ejecutan programas en tu computadora, con tu permiso.</span></div></li>
 </ul></div>
 <div class="bloco"><h3>El kit no promete</h3>
 <ul class="lista">
 <li><div><strong>Cine con la primera instrucción.</strong><span>Vas a ajustar el borrador algunas veces.</span></div></li>
-<li><div><strong>Personas realistas.</strong><span>Solo con código, usa un muñeco, una silueta o un objeto.</span></div></li>
-<li><div><strong>Un tiempo exacto.</strong><span>Depende de la escena y de la computadora. Por eso medimos antes un fotograma.</span></div></li>
+<li><div><strong>Una persona realista.</strong><span>Solo con código, usa un muñeco, una silueta o un objeto.</span></div></li>
+<li><div><strong>Un tiempo exacto.</strong><span>Depende de la escena y de la computadora. Por eso antes medimos un cuadro.</span></div></li>
 </ul></div>
 </div>
 </div></section>
-
-
 
 <section id="kit"><div class="wrap">
 <p class="kicker">Qué incluye el kit</p>
