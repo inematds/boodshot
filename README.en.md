@@ -34,9 +34,23 @@ This kit helps you turn a moment that is hard to film into a 3D scene. For that,
 - **[Directing skill](skill/filme-3d-em-codigo/SKILL.md)**: the script your AI follows, from the conversation to the finished video.
 - **[Linux installer](scripts/instalar.sh)**: puts Bloodshot in a single folder, without an administrator password, and tests it at the end.
 - **[Foot checker](scripts/pe_firme.py)**: finds the foot that slides when the character walks.
+- **[Mountain in the notebook](filmes/montanha_caderno.blood)**: the scene code from our full test ([video](prova/montanha-caderno.mp4)).
 - **[Walking figure](filmes/passos_blender.py)**: the same walk done wrong and right, so you can see the difference ([video](prova/caminhada-lado-a-lado.mp4)).
 - **[The same scene in Blender](comparativo/xicara_blender.py)** and the **[meter](scripts/medir.py)**: to compare the two on your computer.
 - **[Playbook](PLAYBOOK.en.md)** and **[tests](testes/test_kit.py)**: how to build everything from scratch and check it.
+
+## The full test
+
+[![Mountain emerging from a notebook, made with code only](guia/assets/montanha.jpg)](prova/montanha-caderno.mp4)
+
+An AI session that didn't know the kit received only the request and this scene: an open notebook on a dark table, from which a snowy mountain rises. It got to the 7-second video at 1920x1080, 30 frames per second.
+
+- 2 code errors, both before the first image.
+- 18 image rounds: 12 up to the first draft and 6 after a request for adjustments.
+- About 34 minutes of AI work, plus 10 minutes of rendering on the graphics card.
+- The kit had gaps: it didn't say how to activate the environment, where to save the scene, or how to measure the time. We fixed them after the test.
+
+It was a single scene, on a single machine, and the one who approved the draft was also an AI, playing the role of the person.
 
 ## What we measured
 
@@ -72,6 +86,10 @@ scripts/instalar.sh                         # about 2.5 GB in ~/.local/share/fil
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 ./scripts/bloodshot verify celadon          # expected: CLEAN
 ./target/celadon --still target/xicara.png --at f57
+
+# the scene from the full test
+mkdir -p src/examples/studies && cp "$KIT/filmes/montanha_caderno.blood" src/examples/studies/
+./scripts/bloodshot verify montanha_caderno      # expected: CLEAN (210 frames, …)
 ```
 
 To use the skill in Claude Code, copy the folder: `mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`. To uninstall, delete the installer's folder.
@@ -88,7 +106,7 @@ To use the skill in Claude Code, copy the folder: `mkdir -p ~/.claude/skills && 
 ## Known issues
 
 - **`errno 11 (Resource temporarily unavailable): verify canvas.c`** when compiling: the message is misleading, it is not a lack of resources. It happened here when the headers came from a folder the compiler doesn't know about. The installer already puts everything in the right folder.
-- **`MESA: error` messages on Linux**: they showed up here and the image came out normal.
+- **`MESA: error` / `TU: error … VK_ERROR_INCOMPATIBLE_DRIVER` messages on Linux**: they showed up here and the image came out normal.
 - **Bloodshot and Blood change quickly**: the installer pins the tested version. For another one, use `BLOODSHOT_REF=<commit>`.
 
 [MIT](LICENSE) license. Third-party notices in [AVISOS.md](AVISOS.md).

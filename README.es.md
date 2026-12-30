@@ -34,9 +34,23 @@ Este kit te sirve para transformar un momento difícil de filmar en una escena 3
 - **[Skill de dirección](skill/filme-3d-em-codigo/SKILL.md)**: el guion que sigue tu IA, desde la conversación hasta el video terminado.
 - **[Instalador para Linux](scripts/instalar.sh)**: pone Bloodshot en una sola carpeta, sin contraseña de administrador, y lo prueba al final.
 - **[Verificador de pisada](scripts/pe_firme.py)**: detecta el pie que resbala cuando el personaje camina.
+- **[Montaña en el cuaderno](filmes/montanha_caderno.blood)**: el código de la escena de nuestra prueba completa ([video](prova/montanha-caderno.mp4)).
 - **[Muñeco caminando](filmes/passos_blender.py)**: la misma caminata mal hecha y bien hecha, para que veas la diferencia ([video](prova/caminhada-lado-a-lado.mp4)).
 - **[La misma escena en Blender](comparativo/xicara_blender.py)** y el **[medidor](scripts/medir.py)**: para comparar los dos en tu computadora.
 - **[Playbook](PLAYBOOK.es.md)** y **[pruebas](testes/test_kit.py)**: cómo montar todo desde cero y comprobarlo.
+
+## La prueba completa
+
+[![Montaña saliendo de un cuaderno, hecha solo con código](guia/assets/montanha.jpg)](prova/montanha-caderno.mp4)
+
+Una sesión de IA que no conocía el kit recibió solo el pedido y esta escena: un cuaderno abierto sobre una mesa oscura, del que nace una montaña con nieve. Llegó al video de 7 segundos en 1920x1080, 30 cuadros por segundo.
+
+- 2 errores de código, los dos antes de la primera imagen.
+- 18 rondas de imagen: 12 hasta el primer borrador y 6 después de un pedido de ajuste.
+- Cerca de 34 minutos de trabajo de la IA y otros 10 minutos de renderizado en la tarjeta gráfica.
+- El kit tenía fallas: faltaba decir cómo activar el entorno, dónde guardar la escena y cómo medir el tiempo. Las corregimos después de la prueba.
+
+Fue una sola escena, en una sola máquina, y quien aprobó el borrador también fue una IA, en el papel de la persona.
 
 ## Lo que medimos
 
@@ -72,6 +86,10 @@ scripts/instalar.sh                         # cerca de 2,5 GB en ~/.local/share/
 source ~/.local/share/filme-3d-em-codigo/ambiente.sh
 ./scripts/bloodshot verify celadon          # esperado: CLEAN
 ./target/celadon --still target/xicara.png --at f57
+
+# la escena de la prueba completa
+mkdir -p src/examples/studies && cp "$KIT/filmes/montanha_caderno.blood" src/examples/studies/
+./scripts/bloodshot verify montanha_caderno      # esperado: CLEAN (210 frames, …)
 ```
 
 Para usar la skill en Claude Code, copia la carpeta: `mkdir -p ~/.claude/skills && cp -r "$KIT/skill/filme-3d-em-codigo" ~/.claude/skills/`. Para desinstalar, borra la carpeta del instalador.
@@ -88,7 +106,7 @@ Para usar la skill en Claude Code, copia la carpeta: `mkdir -p ~/.claude/skills 
 ## Problemas conocidos
 
 - **`errno 11 (Resource temporarily unavailable): verify canvas.c`** al compilar: el mensaje engaña, no es falta de recursos. Ocurrió aquí cuando las cabeceras venían de una carpeta que el compilador no conoce. El instalador ya pone todo en la carpeta correcta.
-- **Mensajes `MESA: error` en Linux**: aparecieron aquí y la imagen salió normal.
+- **Mensajes `MESA: error` / `TU: error … VK_ERROR_INCOMPATIBLE_DRIVER` en Linux**: aparecieron aquí y la imagen salió normal.
 - **Bloodshot y Blood cambian rápido**: el instalador fija la versión probada. Para usar otra, emplea `BLOODSHOT_REF=<commit>`.
 
 Licencia [MIT](LICENSE). Avisos de terceros en [AVISOS.md](AVISOS.md).

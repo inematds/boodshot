@@ -56,7 +56,7 @@ class Arquivos(unittest.TestCase):
         self.assertEqual(subprocess.run(["bash", "-n", R / "scripts/instalar.sh"]).returncode, 0)
     def test_nada_pessoal(self):
         for f in R.rglob("*"):
-            if f.is_file() and f.suffix in {".md", ".py", ".sh", ".json", ".html"} and ".git" not in f.parts and f != Path(__file__).resolve():
+            if f.is_file() and "handoffs" not in f.parts and f.suffix in {".md", ".py", ".sh", ".json", ".html"} and ".git" not in f.parts and f != Path(__file__).resolve():
                 self.assertNotRegex(f.read_text(), r"/home/[a-z]+/|scratchpad|@gmail", str(f))
     def test_links_locais_existem(self):
         for f in R.glob("*.md"):

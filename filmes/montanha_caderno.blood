@@ -1,0 +1,606 @@
+/// Montanha no caderno. Uma montanha nevada nasce das páginas de um caderno aberto; a câmera sobe em volta dela.
+/// Sem som, 100 mm por unidade de cena. Luz azul fria por trás, dourada de lado. 7 segundos.
+namespace bloodshot.montanha_caderno
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+priv fn rad(deg: f32) -> f32 { deg * std.f32.PI / 180.0 }
+
+priv const FILM_MS: u64 = 7000
+priv const PAGE_W: f32 = 1.5
+priv const PAGE_D: f32 = 1.05      // meia profundidade da página
+priv const FOOT_X: f32 = 1.24      // meia largura do pé da montanha, dentro das páginas
+priv const FOOT_Z: f32 = 0.93
+priv const COARSE: u64 = 200        // malha em que a água escava os vales
+priv const GRID: u64 = 680
+priv const LEDGE: f32 = 0.128      // parte do relevo que fica escondida dentro do bloco de páginas
+
+@derive(Copy)
+priv struct Settings {
+    exposure: f32
+    blue: f32
+    gold: f32
+    fill: f32
+    snow: f32
+    peak: f32
+    seed: f32
+    end_yaw: f32
+    end_dist: f32
+    end_rise: f32
+}
+
+priv fn knob(mut params: bloodshot.FilmParams, name: str, initial: f64, min: f64, max: f64, help: str) -> f32 fails { bloodshot.Error } {
+    let x = params.float(bloodshot.FloatParam { name: name.clone(), domain: .Look, initial, min, max, help: help.clone() })?
+    x.to_f32()
+}
+
+priv fn controls(mut p: bloodshot.FilmParams) -> Settings fails { bloodshot.Error } {
+    let exposure = knob(mut p, "exposure", 1.15, 0.2, 6.0, "Exposure of the plate")?
+    let blue = knob(mut p, "blue", 1.0, 0.0, 6.0, "Strength of the cold back light")?
+    let gold = knob(mut p, "gold", 1.0, 0.0, 6.0, "Strength of the golden side light")?
+    let fill = knob(mut p, "fill", 1.3, 0.0, 8.0, "Strength of the soft ambient fill")?
+    let snow = knob(mut p, "snow", 0.34, 0.0, 1.0, "Snow line as a fraction of the height")?
+    let peak = knob(mut p, "peak", 1.42, 0.5, 3.5, "Height of the mountain in scene units")?
+    let seed = knob(mut p, "seed", 11.0, 0.0, 999.0, "Seed of the relief")?
+    let end_yaw = knob(mut p, "end_yaw", -20.0, -90.0, 90.0, "Final camera azimuth in degrees")?
+    let end_dist = knob(mut p, "end_dist", 5.9, 3.0, 14.0, "Final camera distance")?
+    let end_rise = knob(mut p, "end_rise", 20.0, 2.0, 70.0, "Final camera elevation in degrees")?
+    Settings { exposure, blue, gold, fill, snow, peak, seed, end_yaw, end_dist, end_rise }
+}
+
+// ---------------------------------------------------------------- caderno
+
+priv fn page_y(ax: f32) -> f32 {
+    0.052 + 0.128 * (1.0 - std.f32.exp(-ax / 0.13)) + 0.016 * std.f32.sin(std.f32.PI * ui.clamp01(ax / PAGE_W))
+}
+
+priv fn page_normal(x: f32) -> bloodshot.V3 {
+    let e: f32 = 0.004
+    let ax = std.f32.abs(x)
+    let slope = (page_y(ax + e) - page_y(ax)) / e
+    let side: f32 = if x < 0.0 { -1.0 } else { 1.0 }
+    v(-slope * side, 1.0, 0.0).unit()
+}
+
+/// Triângulo orientado para o lado de `n`.
+priv fn tri(mut m: bloodshot.Mesh3D, a: u64, b: u64, c: u64, n: bloodshot.V3) {
+    let pa = m.positions[a]
+    let k = m.positions[b].sub(pa).cross(m.positions[c].sub(pa))
+    if k.dot(n) >= 0.0 { m.triangle(a, b, c) } else { m.triangle(a, c, b) }
+}
+
+/// Face de cima das folhas de um lado (`side` = -1 ou 1), com UV de 0 na lombada a 1 na borda.
+priv fn page_top(side: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let steps: u64 = 72
+    for i in 0..(steps + 1) {
+        let u = i.to_f32() / steps.to_f32()
+        let ax = PAGE_W * u * u * (3.0 - 2.0 * u) * 0.5 + PAGE_W * u * 0.5
+        let n = page_normal(ax * side)
+        for j in 0..2 {
+            let z = (j.to_f32() * 2.0 - 1.0) * PAGE_D
+            m.vertex(v(ax * side, page_y(ax), z), n, ax / PAGE_W, 1.0 - j.to_f32())
+        }
+        if i > 0 {
+            let a = (i - 1) * 2
+            tri(mut m, a, a + 1, a + 2, v(0.0, 1.0, 0.0))
+            tri(mut m, a + 1, a + 3, a + 2, v(0.0, 1.0, 0.0))
+        }
+    }
+    m
+}
+
+/// Lados do bloco de folhas: frente, fundo e borda de fora. V sobe com a altura.
+priv fn page_sides(side: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let steps: u64 = 48
+    let floor: f32 = 0.028
+    for k in 0..2 {
+        let z = (k.to_f32() * 2.0 - 1.0) * PAGE_D
+        let n = v(0.0, 0.0, k.to_f32() * 2.0 - 1.0)
+        let base = m.positions.len()
+        for i in 0..(steps + 1) {
+            let ax = PAGE_W * i.to_f32() / steps.to_f32()
+            m.vertex(v(ax * side, floor, z), n, ax, 0.0)
+            m.vertex(v(ax * side, page_y(ax), z), n, ax, 1.0)
+            if i > 0 {
+                let a = base + (i - 1) * 2
+                tri(mut m, a, a + 1, a + 2, n)
+                tri(mut m, a + 1, a + 3, a + 2, n)
+            }
+        }
+    }
+    let n = v(side, 0.0, 0.0)
+    let base = m.positions.len()
+    let x = PAGE_W * side
+    m.vertex(v(x, floor, -PAGE_D), n, 0.0, 0.0)
+    m.vertex(v(x, page_y(PAGE_W), -PAGE_D), n, 0.0, 1.0)
+    m.vertex(v(x, floor, PAGE_D), n, 2.0, 0.0)
+    m.vertex(v(x, page_y(PAGE_W), PAGE_D), n, 2.0, 1.0)
+    tri(mut m, base, base + 1, base + 2, n)
+    tri(mut m, base + 1, base + 3, base + 2, n)
+    m
+}
+
+/// Folha pautada: papel creme, linhas azuis e a margem vermelha.
+priv fn ruled_paper(mut g: bloodshot.Geometry3D) -> bloodshot.Map3D fails { bloodshot.Error } {
+    let w: u32 = 768u32
+    let h: u32 = 1024u32
+    let paper = bloodshot.Color2D.fill(w, h, bloodshot.Rgba2D { r: 0.62, g: 0.57, b: 0.47, a: 1.0 })
+    let line = bloodshot.Rgba2D { r: 0.20, g: 0.31, b: 0.47, a: 1.0 }
+    for i in 0..24 {
+        let y = 110.0 + i.to_f32() * 36.5
+        paper.draw_line(bloodshot.pt2(26.0, y), bloodshot.pt2(742.0, y), 2.6, line)
+    }
+    let red = bloodshot.Rgba2D { r: 0.55, g: 0.12, b: 0.10, a: 1.0 }
+    paper.draw_line(bloodshot.pt2(640.0, 0.0), bloodshot.pt2(640.0, 1024.0), 2.6, red)
+    paper.upload_srgb(mut g)?
+}
+
+/// Borda do bloco: folhas empilhadas.
+priv fn stacked_sheets(mut g: bloodshot.Geometry3D) -> bloodshot.Map3D fails { bloodshot.Error } {
+    let ink = bloodshot.Color2D.fill(8u32, 64u32, bloodshot.Rgba2D { r: 0.72, g: 0.66, b: 0.55, a: 1.0 })
+    for y in 0u32..64u32 {
+        if y % 5u32 == 0u32 {
+            for x in 0u32..8u32 { ink.set(x, y, bloodshot.Rgba2D { r: 0.30, g: 0.26, b: 0.21, a: 1.0 }) }
+        }
+    }
+    ink.upload_srgb(mut g)?
+}
+
+/// Fita marca-página: sai da lombada e cai na mesa, na frente.
+priv fn ribbon() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let steps: u64 = 40
+    for i in 0..(steps + 1) {
+        let u = i.to_f32() / steps.to_f32()
+        let z = PAGE_D - 0.25 + 0.80 * u
+        let fall = bloodshot.smoother(ui.clamp01((u - 0.30) / 0.24))
+        let y = 0.088 * (1.0 - fall) + 0.007 + 0.010 * fall * std.f32.sin(u * 9.0) * std.f32.sin(u * 9.0)
+        let x = 0.10 * u * std.f32.sin(u * 5.0)
+        for j in 0..2 {
+            m.vertex(v(x + (j.to_f32() - 0.5) * 0.085, y, z), v(0.0, 1.0, 0.0), j.to_f32(), u)
+        }
+        if i > 0 {
+            let a = (i - 1) * 2
+            tri(mut m, a, a + 1, a + 2, v(0.0, 1.0, 0.0))
+            tri(mut m, a + 1, a + 3, a + 2, v(0.0, 1.0, 0.0))
+        }
+    }
+    bloodshot.mesh_recompute_normals(mut m)
+    m
+}
+
+// ---------------------------------------------------------------- montanha
+
+priv const TOP_X: f32 = -0.15       // o pico principal fica fora do centro
+priv const TOP_Z: f32 = -0.08
+
+/// Um trecho de crista: ponto a ponto, com a altura de cada ponta.
+@derive(Copy)
+priv struct Crest { ax: f32, az: f32, ah: f32, bx: f32, bz: f32, bh: f32, steep: f32 }
+
+priv fn crest(ax: f32, az: f32, ah: f32, bx: f32, bz: f32, bh: f32, steep: f32) -> Crest {
+    Crest { ax, az, ah, bx, bz, bh, steep }
+}
+
+/// O esqueleto do maciço: três picos ligados por selas, e espigões que descem até o papel.
+priv fn skeleton() -> Vec<Crest> {
+    [
+        crest(TOP_X, TOP_Z, 1.00, 0.14, -0.10, 0.60, 1.40)
+        crest(0.14, -0.10, 0.60, 0.40, -0.01, 0.74, 1.35)
+        crest(TOP_X, TOP_Z, 1.00, -0.36, 0.04, 0.56, 1.45)
+        crest(-0.36, 0.04, 0.56, -0.50, 0.14, 0.60, 1.35)
+        crest(TOP_X, TOP_Z, 1.00, -0.10, 0.24, 0.50, 1.50)
+        crest(-0.10, 0.24, 0.50, 0.02, 0.74, 0.05, 1.15)
+        crest(TOP_X, TOP_Z, 1.00, -0.26, -0.66, 0.08, 1.30)
+        crest(0.40, -0.01, 0.74, 0.84, 0.12, 0.06, 1.20)
+        crest(0.40, -0.01, 0.74, 0.46, 0.60, 0.05, 1.20)
+        crest(0.14, -0.10, 0.60, 0.24, -0.68, 0.05, 1.20)
+        crest(-0.50, 0.14, 0.60, -0.80, 0.18, 0.05, 1.05)
+        crest(-0.50, 0.14, 0.60, -0.40, 0.62, 0.05, 1.05)
+    ]
+}
+
+priv fn massif(bones: Vec<Crest>, x: f32, z: f32, lean: f32) -> f32 {
+    let h: f32 = 0.0
+    for c in bones {
+        let dx = c.bx - c.ax
+        let dz = c.bz - c.az
+        let t = ui.clamp01(((x - c.ax) * dx + (z - c.az) * dz) / (dx * dx + dz * dz))
+        let ex = x - c.ax - dx * t
+        let ez = z - c.az - dz * t
+        // Topo arredondado, meio íngreme e pé que se abre.
+        let d = std.f32.sqrt(ex * ex + ez * ez + 0.0036) - 0.06
+        let y = std.f32.max(0.0, c.ah + (c.bh - c.ah) * t - 1.22 * c.steep * lean * d / (1.0 + 0.70 * d))
+        // Máximo suave: as faces se encontram num vale, não numa dobra.
+        let k = 0.008 + 0.06 * ui.clamp01(1.0 - h)
+        let m = std.f32.max(k - std.f32.abs(h - y), 0.0) / k
+        h = std.f32.max(h, y) + m * m * k * 0.25
+    }
+    // Abre o pé: o que é baixo fica mais baixo, o alto quase não muda.
+    std.f32.pow(std.f32.max(h, 0.0), 1.28)
+}
+
+/// Relevo bruto: o esqueleto entortado por ruído, com faces de inclinação variada.
+priv fn raw_relief(n: bloodshot.Noise, bones: Vec<Crest>, x: f32, z: f32) -> f32 {
+    let wx = x + 0.13 * n.fbm2(x * 2.3 + 3.1, z * 2.3, 4u32)
+    let wz = z + 0.13 * n.fbm2(x * 2.3, z * 2.3 + 7.7, 4u32)
+    let d = std.f32.sqrt(x * x + z * z) * (1.03 + 0.40 * n.fbm2(x * 1.9 + 20.0, z * 1.9, 4u32))
+    let edge = bloodshot.smoother(ui.clamp01((1.0 - d) / 0.45))
+    let body = massif(bones, wx, wz, 1.0 + 0.45 * n.fbm2(x * 1.6 + 40.0, z * 1.6 + 8.0, 2u32))
+    let ridge = n.ridged2(wx * 2.8 + 11.0, wz * 2.8 + 5.0, 5u32)
+    edge * (body * (0.90 + 0.14 * ridge) + 0.09 * ridge * ui.clamp01(body * 3.0) * (1.0 - 0.6 * body))
+}
+
+/// Erosão por gotas: a água escava os vales e deixa leques no pé.
+priv fn erode(mut h: Vec<f32>, size: u64, noise: bloodshot.Noise, drops: u64) {
+    let last = (size - 2).to_f32()
+    for k in 0..drops {
+        let key = k.to_u32()
+        let px = 1.0 + noise.hash1(key * 2u32) * (last - 2.0)
+        let pz = 1.0 + noise.hash1(key * 2u32 + 1u32) * (last - 2.0)
+        let dx: f32 = 0.0
+        let dz: f32 = 0.0
+        let speed: f32 = 1.0
+        let water: f32 = 1.0
+        let load: f32 = 0.0
+        for _ in 0..48 {
+            let ix = px.to_u64()
+            let iz = pz.to_u64()
+            let fx = px - ix.to_f32()
+            let fz = pz - iz.to_f32()
+            let c = iz * size + ix
+            let a00 = h[c]
+            let a10 = h[c + 1]
+            let a01 = h[c + size]
+            let a11 = h[c + size + 1]
+            let gx = (a10 - a00) * (1.0 - fz) + (a11 - a01) * fz
+            let gz = (a01 - a00) * (1.0 - fx) + (a11 - a10) * fx
+            let here = (a00 * (1.0 - fx) + a10 * fx) * (1.0 - fz) + (a01 * (1.0 - fx) + a11 * fx) * fz
+            dx = dx * 0.06 - gx * 0.94
+            dz = dz * 0.06 - gz * 0.94
+            let len = std.f32.sqrt(dx * dx + dz * dz)
+            if len < 0.0000001 { break }
+            dx = dx / len
+            dz = dz / len
+            let qx = px + dx
+            let qz = pz + dz
+            if qx < 2.0 || qz < 2.0 || qx > last - 2.0 || qz > last - 2.0 { break }
+            let jx = qx.to_u64()
+            let jz = qz.to_u64()
+            let ex = qx - jx.to_f32()
+            let ez = qz - jz.to_f32()
+            let d = jz * size + jx
+            let next = (h[d] * (1.0 - ex) + h[d + 1] * ex) * (1.0 - ez) + (h[d + size] * (1.0 - ex) + h[d + size + 1] * ex) * ez
+            let step = next - here
+            let room = std.f32.max(-step * speed * water * 4.0, 0.0005)
+            if load > room || step > 0.0 {
+                let drop = if step > 0.0 { std.f32.min(step, load) } else { (load - room) * 0.25 }
+                load -= drop
+                h[c] += drop * (1.0 - fx) * (1.0 - fz)
+                h[c + 1] += drop * fx * (1.0 - fz)
+                h[c + size] += drop * (1.0 - fx) * fz
+                h[c + size + 1] += drop * fx * fz
+            } else {
+                // Perto do cume a água ainda não juntou força: ali quase não escava.
+                let take = std.f32.min((room - load) * 0.16, -step) * ui.clamp01((0.92 - here) * 3.5)
+                load += take
+                // Pincel redondo de raio 3: abre vale largo em vez de arranhar a encosta.
+                let ax = std.num.max<u64>(ix, 3) - 3
+                let az = std.num.max<u64>(iz, 3) - 3
+                for oz in 0..8 {
+                    for ox in 0..8 {
+                        let bx = ax + ox
+                        let bz = az + oz
+                        if bx < size && bz < size {
+                            let rx = bx.to_f32() - px
+                            let rz = bz.to_f32() - pz
+                            let w = 3.0 - std.f32.sqrt(rx * rx + rz * rz)
+                            // A soma dos pesos de um cone de raio 3 é perto de 28,3.
+                            if w > 0.0 { h[bz * size + bx] -= take * w / 28.3 }
+                        }
+                    }
+                }
+            }
+            speed = std.f32.sqrt(std.f32.max(0.0, speed * speed - step * 4.0))
+            water = water * 0.985
+            px = qx
+            pz = qz
+        }
+    }
+}
+
+/// Enche covas: nenhum ponto fica muito abaixo da média dos vizinhos. Tira os buracos escuros.
+priv fn fill_pits(mut h: Vec<f32>, size: u64, slack: f32) {
+    for _ in 0..3 {
+        let old = h.clone()
+        for j in 2..(size - 2) {
+            for i in 2..(size - 2) {
+                let c = j * size + i
+                let ring = old[c - 2] + old[c + 2] + old[c - 2 * size] + old[c + 2 * size]
+                let corner = old[c - size - 1] + old[c - size + 1] + old[c + size - 1] + old[c + size + 1]
+                h[c] = std.f32.max(old[c], (ring + corner) / 8.0 - slack)
+            }
+        }
+    }
+}
+
+priv fn mix3(a: bloodshot.V3, b: bloodshot.V3, t: f32) -> bloodshot.V3 { a.lerp(b, ui.clamp01(t)) }
+
+/// Peso cúbico suave (B-spline) de quatro vizinhos.
+priv fn cubic(t: f32, k: u64) -> f32 {
+    if k == 0 { (1.0 - t) * (1.0 - t) * (1.0 - t) / 6.0 }
+    else if k == 1 { (3.0 * t * t * t - 6.0 * t * t + 4.0) / 6.0 }
+    else if k == 2 { (-3.0 * t * t * t + 3.0 * t * t + 3.0 * t + 1.0) / 6.0 }
+    else { t * t * t / 6.0 }
+}
+
+priv fn soft_sample(h: Vec<f32>, size: u64, x: f32, z: f32) -> f32 {
+    let last = (size - 1).to_f32()
+    let px = std.num.clamp<f32>((x * 0.5 + 0.5) * last, 1.0, last - 2.001)
+    let pz = std.num.clamp<f32>((z * 0.5 + 0.5) * last, 1.0, last - 2.001)
+    let ix = px.to_u64()
+    let iz = pz.to_u64()
+    let sum: f32 = 0.0
+    for b in 0..4 {
+        for a in 0..4 {
+            sum += h[(iz + b - 1) * size + ix + a - 1] * cubic(px - ix.to_f32(), a) * cubic(pz - iz.to_f32(), b)
+        }
+    }
+    sum
+}
+
+/// Pedra miúda: quinas para fora, sem buraco redondo para dentro.
+priv fn n_fine(n: bloodshot.Noise, x: f32, z: f32) -> f32 {
+    let bend = 0.06 * n.fbm2(x * 5.0, z * 5.0 + 3.0, 2u32)
+    let blocks = n.fbm2((x + bend) * 9.0 + 2.0, (z - bend) * 9.0 + 6.0, 5u32)
+    let edges = n.ridged2((x - bend) * 13.0 + 9.0, (z + bend) * 13.0 + 1.0, 4u32)
+    0.032 * blocks + 0.042 * edges * edges
+}
+
+/// Neve de 0 a 1: manda a inclinação larga da encosta, então as manchas saem grandes e limpas.
+priv fn snow_cover(n: bloodshot.Noise, line: f32, x: f32, z: f32, alt: f32, up_y: f32) -> f32 {
+    let wander = 0.30 * n.fbm2(x * 3.0 + 4.0, z * 3.0, 3u32)
+    let high = bloodshot.smoother(ui.clamp01((alt - line - wander) / 0.07))
+    let rel = ui.clamp01((alt - line) / (1.0 - line))
+    let hold = 0.385 - 0.25 * rel + 0.06 * n.fbm2(x * 4.0, z * 4.0 + 13.0, 3u32)
+    high * bloodshot.smoother(ui.clamp01((up_y - hold) / 0.05))
+}
+
+priv fn mountain(mut g: bloodshot.Geometry3D, s: Settings) -> bloodshot.MeshId fails { bloodshot.Error } {
+    let noise = bloodshot.Noise { seed: s.seed.to_u32() }
+    let small = COARSE + 1
+    let bones = skeleton()
+    let h = Vec.with_capacity<f32>(small * small)
+    for j in 0..small {
+        for i in 0..small {
+            h.push(raw_relief(noise, bones, i.to_f32() / COARSE.to_f32() * 2.0 - 1.0, j.to_f32() / COARSE.to_f32() * 2.0 - 1.0))
+        }
+    }
+    let summit: u64 = 0
+    for k in 0..h.len() { if h[k] > h[summit] { summit = k } }
+    erode(mut h, small, noise, 15000)
+    fill_pits(mut h, small, 0.0035)
+    let sx = (summit % small).to_f32()
+    let sz = (summit / small).to_f32()
+    // Cume: primeiro alisa as beiradas que a água deixou, depois põe a cúpula de gelo.
+    for _ in 0..14 {
+        let old = h.clone()
+        for j in 1..(small - 1) {
+            for i in 1..(small - 1) {
+                let q = ((i.to_f32() - sx) * (i.to_f32() - sx) + (j.to_f32() - sz) * (j.to_f32() - sz)) / 90.0
+                if q < 6.0 {
+                    let c = j * small + i
+                    let mean = (old[c - 1] + old[c + 1] + old[c - small] + old[c + small]) * 0.25
+                    h[c] = old[c] + (mean - old[c]) * 0.9 * std.f32.exp(-q)
+                }
+            }
+        }
+    }
+    for j in 0..small {
+        for i in 0..small {
+            let q = ((i.to_f32() - sx) * (i.to_f32() - sx) + (j.to_f32() - sz) * (j.to_f32() - sz)) / 150.0
+            h[j * small + i] += 0.075 * std.f32.exp(-q)
+        }
+    }
+    let top: f32 = 0.0
+    for a in h { top = std.f32.max(top, a) }
+    let size = GRID + 1
+    let broad = Vec.with_capacity<f32>(size * size)
+    let e: f32 = 0.052
+    for j in 0..size {
+        for i in 0..size {
+            let x = i.to_f32() / GRID.to_f32() * 2.0 - 1.0
+            let z = j.to_f32() / GRID.to_f32() * 2.0 - 1.0
+            let gx = (soft_sample(h, small, x + e, z) - soft_sample(h, small, x - e, z)) / top * s.peak / (2.0 * e * FOOT_X)
+            let gz = (soft_sample(h, small, x, z + e) - soft_sample(h, small, x, z - e)) / top * s.peak / (2.0 * e * FOOT_Z)
+            broad.push(1.0 / std.f32.sqrt(1.0 + gx * gx + gz * gz))
+        }
+    }
+    let snow = Vec.with_capacity<f32>(size * size)
+    let m = bloodshot.Mesh3D {}
+    for j in 0..size {
+        for i in 0..size {
+            let x = i.to_f32() / GRID.to_f32() * 2.0 - 1.0
+            let z = j.to_f32() / GRID.to_f32() * 2.0 - 1.0
+            let d = std.f32.sqrt(x * x + z * z)
+            // O pé começa abaixo da folha e sobe até ela antes de virar montanha.
+            let ledge = LEDGE * bloodshot.smoother(ui.clamp01((1.0 - d) / 0.14))
+            let big = std.f32.max(soft_sample(h, small, x, z), 0.0) / top
+            let white = snow_cover(noise, s.snow, x, z, big, broad[j * size + i])
+            snow.push(white)
+            // Pedra miúda: só onde há montanha, e a neve alisa o que cobre.
+            let fine = n_fine(noise, x, z) * std.f32.min(big * 2.2, 1.0) * (1.0 - 0.86 * white)
+            m.vertex(v(x * FOOT_X, (big + fine) * s.peak + ledge, z * FOOT_Z), v(0.0, 1.0, 0.0), i.to_f32() / GRID.to_f32(), j.to_f32() / GRID.to_f32())
+        }
+    }
+    let up = v(0.0, 1.0, 0.0)
+    for j in 0..GRID {
+        for i in 0..GRID {
+            let x = (i.to_f32() + 0.5) / GRID.to_f32() * 2.0 - 1.0
+            let z = (j.to_f32() + 0.5) / GRID.to_f32() * 2.0 - 1.0
+            if x * x + z * z < 1.0 {
+                let a = j * size + i
+                tri(mut m, a, a + size, a + 1, up)
+                tri(mut m, a + 1, a + size, a + size + 1, up)
+            }
+        }
+    }
+    bloodshot.mesh_recompute_normals(mut m)
+    let paper = v(0.62, 0.57, 0.47)
+    let dark = v(0.085, 0.082, 0.086)
+    let warm = v(0.165, 0.148, 0.138)
+    let white = v(0.97, 0.98, 1.00)
+    let paint = Vec.with_capacity<bloodshot.Paint3D>(m.positions.len())
+    for k in 0..m.positions.len() {
+        let p = m.positions[k]
+        let alt = (p.y - LEDGE) / s.peak
+        let grain = noise.fbm2(p.x * 11.0, p.z * 11.0, 5u32)
+        let strata = 0.5 + 0.5 * std.f32.sin(p.y * 38.0 + 5.0 * noise.fbm2(p.x * 2.0, p.z * 2.0, 3u32))
+        let rock = mix3(dark, warm, 0.40 + 0.30 * strata + 0.6 * grain)
+        let snowy = snow[k]
+        let foot = 1.0 - bloodshot.smoother(ui.clamp01((alt + 0.03 * grain - 0.004) / 0.045))
+        let tint = mix3(mix3(rock, paper, foot), white, snowy).clamp(v(0.0, 0.0, 0.0), v(1.0, 1.0, 1.0))
+        paint.push(bloodshot.Paint3D { tint, source: p, roughness_delta: -0.25 * snowy })
+    }
+    g.painted_mesh(move m, paint.view_of())?
+}
+
+// ---------------------------------------------------------------- filme
+
+@derive(Copy)
+pub struct Desk {
+    priv s: Settings
+    priv left: bloodshot.MeshId
+    priv right: bloodshot.MeshId
+    priv left_edge: bloodshot.MeshId
+    priv right_edge: bloodshot.MeshId
+    priv cover: bloodshot.MeshId
+    priv spine: bloodshot.MeshId
+    priv ribbon: bloodshot.MeshId
+    priv peak: bloodshot.MeshId
+    priv room: bloodshot.MeshId
+    priv card: bloodshot.MeshId
+    priv ruled: bloodshot.Map3D
+    priv sheets: bloodshot.Map3D
+}
+
+priv fn bez(x1: f32, y1: f32, x2: f32, y2: f32, u: f32) -> f32 {
+    bloodshot.ease_at(bloodshot.Ease.Bezier { x1, y1, x2, y2 }, ui.clamp01(u))
+}
+
+/// De 0 (plana, escondida nas folhas) a 1 (inteira). Começa em 0,15 s e assenta em 6 s.
+priv fn growth(t: f32) -> f32 { bez(0.20, 0.15, 0.42, 1.0, (t - 0.15) / 5.85) }
+
+priv fn camera(s: Settings, t: f32) -> bloodshot.Camera3D {
+    let u = bez(0.36, 0.0, 0.30, 1.0, t / 6.8)
+    let drift = t / 7.0
+    let yaw = rad(40.0 + (s.end_yaw - 40.0) * u - 1.2 * drift)
+    let rise = rad(31.0 + (s.end_rise - 31.0) * u)
+    let dist = 5.2 + (s.end_dist - 5.2) * u
+    let aim = v(0.0, -0.02 + 0.70 * u, 0.0)
+    let eye = aim.add(v(std.f32.sin(yaw) * std.f32.cos(rise), std.f32.sin(rise), std.f32.cos(yaw) * std.f32.cos(rise)).mul(dist))
+    bloodshot.Camera3D.photograph(eye, aim, dist - 0.35, 0.24, 0.42, 11.0)
+}
+
+priv fn pose(t: f32) -> bloodshot.Transform3D {
+    let k = growth(t)
+    let wide = 0.42 + 0.58 * k
+    bloodshot.Transform3D.at(v(0.0, 0.032, 0.0)).scaled(wide, k, wide)
+}
+
+priv fn expose(d: Desk, mut s: bloodshot.Scene3D, t: f32, t1: f32) {
+    s.begin_shutter(camera(d.s, t), camera(d.s, t1), bloodshot.Trace3D {
+        spp: 64u32, bounces: 4u32, denoise_passes: 3u32, coverage_filter: 0.62
+        environment: v(0.020, 0.026, 0.040).mul(d.s.fill), exposure: d.s.exposure
+    })
+    let still = bloodshot.Transform3D {}
+    s.instance(d.room, still, bloodshot.Material3D { albedo: v(0.020, 0.022, 0.028), roughness: 0.62 })
+    let leather = bloodshot.Material3D { albedo: v(0.105, 0.030, 0.016), roughness: 0.46 }
+    s.instance(d.cover, bloodshot.Transform3D.at(v(0.0, 0.016, 0.0)), leather)
+    s.instance(d.spine, bloodshot.Transform3D.at(v(0.0, 0.030, 0.0)).pitch(std.f32.PI * 0.5), leather)
+    let page = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.86, albedo_map: d.ruled }
+    s.instance(d.left, still, page)
+    s.instance(d.right, still, page)
+    let edge = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.9, albedo_map: d.sheets }
+    s.instance(d.left_edge, still, edge)
+    s.instance(d.right_edge, still, edge)
+    s.instance(d.ribbon, still, bloodshot.Material3D { albedo: v(0.42, 0.030, 0.026), roughness: 0.5 })
+    if growth(t) > 0.012 {
+        s.moving_instance(d.peak, pose(t), pose(t1), bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.88 })
+    }
+    let up = v(0.0, 1.0, 0.0)
+    // Azul frio por trás, à esquerda do quadro final. Dourado baixo de lado, como sol nascendo.
+    s.area_light(d.card, v(-5.4, 4.0, -3.9), v(0.0, 0.8, 0.0), up, 3.6, 2.6, v(210.0, 440.0, 1150.0).mul(d.s.blue))
+    s.area_light(d.card, v(6.4, 2.5, 1.3), v(0.0, 0.8, 0.0), up, 1.5, 1.5, v(1200.0, 660.0, 255.0).mul(d.s.gold))
+    s.area_light(d.card, v(-4.5, 5.5, 6.5), v(0.0, 0.6, 0.0), up, 5.0, 4.0, v(44.0, 54.0, 78.0).mul(d.s.fill))
+    // Claridade azul na parede do fundo, para a silhueta não sumir no preto.
+    s.area_light(d.card, v(5.0, 1.0, -10.0), v(5.6, 2.2, -16.0), up, 9.0, 0.8, v(150.0, 330.0, 900.0).mul(d.s.blue))
+}
+
+impl bloodshot.Painter for Desk {
+    fn draw(d: Desk, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("caderno", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let t = bloodshot.secs(sample.t_ns)
+            expose(d, mut stage.scene3d, t, t + stage.shutter_s)
+            if stage.scouting {
+                let finder = camera(d.s, t).finder(stage.canvas.w / stage.canvas.h)
+                let tip = pose(t).point(bloodshot.v3(TOP_X * FOOT_X, d.s.peak + LEDGE, TOP_Z * FOOT_Z))
+                stage.subject("Montanha", finder, [
+                    tip, bloodshot.v3(-FOOT_X, 0.18, 0.0), bloodshot.v3(FOOT_X, 0.18, 0.0)
+                    bloodshot.v3(0.0, 0.18, FOOT_Z), bloodshot.v3(0.0, 0.18, -FOOT_Z)
+                ])
+            }
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
+                log_contrast: 1.04, bloom_threshold: 1.3, bloom_intensity: 0.05
+                bloom_radius_px: 22.0, vignette: 0.18
+            })
+        }
+    }
+}
+
+priv fn film(s: Settings) -> bloodshot.Scene<Desk> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let ruled = ruled_paper(mut g)?
+    let sheets = stacked_sheets(mut g)?
+    let desk = Desk {
+        s, ruled, sheets
+        left: g.add(page_top(-1.0)), right: g.add(page_top(1.0))
+        left_edge: g.add(page_sides(-1.0)), right_edge: g.add(page_sides(1.0))
+        cover: g.add(bloodshot.Mesh3D.slab_segs(v(2.0 * PAGE_W + 0.16, 0.032, 2.0 * PAGE_D + 0.16), 0.014, 3))
+        spine: g.add(bloodshot.Mesh3D.cylinder(0.052, 2.0 * PAGE_D + 0.13, 40, true))
+        ribbon: g.add(ribbon())
+        peak: mountain(mut g, s)?
+        room: g.add(bloodshot.Mesh3D.cyclorama(80.0, 30.0, -16.0, 6.0, 26.0))
+        card: g.add(bloodshot.Mesh3D.panel())
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Caderno")
+    seq.seek(bloodshot.ms(150))
+    let _ = seq.beat("Nasce")
+    seq.seek(bloodshot.ms(3000))
+    let _ = seq.beat("Cresce")
+    seq.seek(bloodshot.ms(6000))
+    let _ = seq.beat("Inteira")
+    seq.seek(bloodshot.ms(FILM_MS))
+    bloodshot.Scene<Desk> {
+        title: "Montanha no caderno", duration_ns: bloodshot.ms(FILM_MS), rig: move desk, geometry: move g
+        spec: bloodshot.CanvasSpec { fps: bloodshot.Fps(30u32), deep: true, ..bloodshot.CanvasSpec.hd1080p60() }
+        tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+priv fn bind_controls(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> {
+    try { .Ok(controls(mut p)?) } catch { e => .Err(e) }
+}
+
+priv fn build_film(s: Settings) -> Result<bloodshot.Scene<Desk>, bloodshot.Error> {
+    try { .Ok(film(s)?) } catch { e => .Err(e) }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        bloodshot.run_parametric_cli(std.os.args(), bind_controls, build_film)
+    }
+}

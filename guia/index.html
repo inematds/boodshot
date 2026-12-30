@@ -513,7 +513,7 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <div class="h-bot">
 <div class="cta">
 <a class="btn" href="#comecar">Copiar o pedido e começar</a>
-<a class="btn ghost" href="#parte-2">Bloodshot ou Blender?</a>
+<a class="btn ghost" href="#prova">Ver a cena que fizemos</a>
 </div>
 <ul class="fatos">
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Grátis. O vídeo é feito no seu computador, sem cobrança por cena.</span></li>
@@ -521,7 +521,7 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Medido aqui, na mesma cena e no processador: 14,9 segundos por quadro no Bloodshot e 22,3 no Blender.</span></li>
 </ul>
 </div>
-<figure class="f1"><img alt="Xícara de cerâmica verde em 3D, feita só com código no Bloodshot" height="733" src="assets/hero.jpg" width="1100"/></figure>
+<figure class="f1"><img alt="Montanha com neve saindo de um caderno aberto, cena 3D feita só com código no Bloodshot" height="733" src="assets/hero.jpg" width="1100"/></figure>
 </div></header>
 
 <main id="conteudo">
@@ -782,6 +782,7 @@ body{--cor:var(--amb-t);--corf:var(--fill)}
 <li><div><strong>Medidor</strong><span>faz a mesma cena nos dois programas e mostra o tempo de cada um.</span></div></li>
 </ul></div>
 <div class="bloco"><h3>E o que vem junto</h3><ul class="lista sim">
+<li><div><strong>Montanha no caderno</strong><span>o código da cena do nosso teste completo, para você mudar.</span></div></li>
 <li><div><strong>Boneco andando</strong><span>a mesma caminhada errada e certa, com o código.</span></div></li>
 <li><div><strong>Xícara no Blender</strong><span>a cena que usamos para comparar.</span></div></li>
 <li><div><strong>Playbook</strong><span>como montar tudo a partir de uma pasta vazia.</span></div></li>
@@ -847,14 +848,29 @@ Antes do vídeo final, me mostre um rascunho com três imagens: começo, meio e 
 
 <section id="prova"><div class="wrap">
 <p class="kicker">Medido</p>
-<h2>O que rodamos de verdade</h2>
+<h2>O teste completo: do pedido ao vídeo pronto</h2>
+<p class="sub">Pedimos: “um caderno aberto numa mesa escura; das páginas nasce uma montanha com neve, e a câmera sobe em volta dela”. São 7 segundos em 1920x1080.</p>
+<figure class="largo"><video controls loop muted playsinline preload="metadata" poster="assets/montanha.jpg" src="assets/montanha.mp4" style="width:100%;border-radius:14px" aria-label="Montanha com neve nascendo de um caderno aberto, com a câmera subindo em volta"></video><figcaption class="mut">Feita só com código no Bloodshot, a partir de um pedido em português.</figcaption></figure>
+<div class="duas">
+<div class="bloco"><h3>O que deu certo</h3><ul class="lista sim">
+<li><div><strong>Do pedido ao vídeo</strong><span>uma IA que não conhecia o kit recebeu só o pedido e a cena, e chegou ao final.</span></div></li>
+<li><div><strong>Só 2 erros de código</strong><span>os dois antes da primeira imagem, consertados pela própria IA.</span></div></li>
+<li><div><strong>Um pedido de ajuste</strong><span>“está parecendo um cone com agulha na ponta”. Ela refez a montanha sem mexer no caderno.</span></div></li>
+</ul></div>
+<div class="bloco"><h3>O que custou</h3><ul class="lista">
+<li><div><strong>18 rodadas de imagem</strong><span>12 até o primeiro rascunho e 6 no ajuste. Não sai de primeira.</span></div></li>
+<li><div><strong>Cerca de 34 minutos de IA</strong><span>gastam o limite do seu plano. O render levou mais 10 minutos.</span></div></li>
+<li><div><strong>O kit tinha falhas</strong><span>faltava dizer onde salvar a cena e como medir o tempo, entre outras. Corrigimos depois do teste.</span></div></li>
+</ul></div>
+</div>
+<h3>Os números que medimos</h3>
 <div class="numeros">
 <div class="numero"><b>14,9 s</b><span>por quadro no Bloodshot, no processador. O Blender levou 22,3 s na mesma cena.</span></div>
 <div class="numero"><b>2,4 s</b><span>por quadro no Bloodshot, na placa de vídeo. O nosso Blender não rodou nela.</span></div>
 <div class="numero"><b>39 → 0</b><span>quadros com o pé escorregando, antes e depois de travar o pé do nosso boneco (vídeo na parte 3).</span></div>
 <div class="numero"><b>12 de 12</b><span>testes automáticos do kit passando.</span></div>
 </div>
-<p class="sub" style="font-size:.93rem">Medição de 29/12/2026, em um computador Linux com chip NVIDIA GB10, em 1920x1080. Uma cena simples e poucos quadros: é um indício, não uma regra.</p>
+<p class="sub" style="font-size:.93rem">Medição de 29/12/2026, em um computador Linux com chip NVIDIA GB10, em 1920x1080. Os tempos por quadro são da xícara: uma cena simples e poucos quadros. É um indício, não uma regra.</p>
 </div></section>
 
 <section id="perguntas"><div class="wrap"><div class="col">
