@@ -35,6 +35,7 @@ This kit helps you turn a moment that is hard to film into a 3D scene. For that,
 - **[Linux installer](scripts/instalar.sh)**: puts Bloodshot in a single folder, without an administrator password, and tests it at the end.
 - **[Foot checker](scripts/pe_firme.py)**: finds the foot that slides when the character walks.
 - **[Mountain in the notebook](filmes/montanha_caderno.blood)**: the scene code from our full test ([video](prova/montanha-caderno.mp4)).
+- **Vertical scenes, for Shorts**: the [mountain](filmes/montanha_vertical.blood) ([video](prova/montanha-vertical.mp4), 5 s) and the [drop of varnish](filmes/gota_vertical.blood) ([video](prova/gota-vertical.mp4), 4 s). The drop was made with animated shapes, without liquid simulation.
 - **[Walking figure](filmes/passos_blender.py)**: the same walk done wrong and right, so you can see the difference ([video](prova/caminhada-lado-a-lado.mp4)).
 - **[The same scene in Blender](comparativo/xicara_blender.py)** and the **[meter](scripts/medir.py)**: to compare the two on your computer.
 - **[Playbook](PLAYBOOK.en.md)** and **[tests](testes/test_kit.py)**: how to build everything from scratch and check it.

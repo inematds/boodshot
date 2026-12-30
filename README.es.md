@@ -35,6 +35,7 @@ Este kit te sirve para transformar un momento difícil de filmar en una escena 3
 - **[Instalador para Linux](scripts/instalar.sh)**: pone Bloodshot en una sola carpeta, sin contraseña de administrador, y lo prueba al final.
 - **[Verificador de pisada](scripts/pe_firme.py)**: detecta el pie que resbala cuando el personaje camina.
 - **[Montaña en el cuaderno](filmes/montanha_caderno.blood)**: el código de la escena de nuestra prueba completa ([video](prova/montanha-caderno.mp4)).
+- **Escenas en vertical, para Shorts**: la [montaña](filmes/montanha_vertical.blood) ([video](prova/montanha-vertical.mp4), 5 s) y la [gota de barniz](filmes/gota_vertical.blood) ([video](prova/gota-vertical.mp4), 4 s). La gota se hizo con formas animadas, sin simulación de líquido.
 - **[Muñeco caminando](filmes/passos_blender.py)**: la misma caminata mal hecha y bien hecha, para que veas la diferencia ([video](prova/caminhada-lado-a-lado.mp4)).
 - **[La misma escena en Blender](comparativo/xicara_blender.py)** y el **[medidor](scripts/medir.py)**: para comparar los dos en tu computadora.
 - **[Playbook](PLAYBOOK.es.md)** y **[pruebas](testes/test_kit.py)**: cómo montar todo desde cero y comprobarlo.

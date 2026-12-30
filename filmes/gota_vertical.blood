@@ -1,0 +1,374 @@
+/// Gota de verniz. Uma gota vermelha brilhante cai em câmera lenta num líquido escuro e levanta uma coroa.
+/// Em pé (1080x1920) para Shorts, 4 segundos, sem som. Tudo por geometria: uma superfície só, do fundo da cova até o horizonte.
+/// Zona segura: terço de cima só com fundo, 35% de baixo só com a superfície do líquido.
+namespace bloodshot.gota_vertical
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+priv const FILM_MS: u64 = 4000
+priv const HIT: f32 = 0.70         // a gota encosta no líquido
+priv const G: f32 = 2.0            // gravidade da câmera lenta, unidades por s²
+priv const DROP_R: f32 = 0.27
+priv const TURN: u64 = 512         // colunas em volta
+priv const BOWL: u64 = 90          // anéis da cova
+priv const WALL: u64 = 130         // anéis da coroa
+priv const POOL: u64 = 230         // anéis do líquido em volta
+priv const FINGERS: u64 = 15
+priv const FAR: f32 = 95.0
+
+priv fn hash(k: u64, salt: u32) -> f32 { bloodshot.Noise { seed: 77u32 + salt }.hash1(k.to_u32()) }
+priv fn soft(a: f32, b: f32, x: f32) -> f32 { bloodshot.smoother(ui.clamp01((x - a) / (b - a))) }
+priv fn secs(t_ns: u64) -> f32 { bloodshot.secs(t_ns) }
+
+/// Um dedo da coroa: onde fica, quão alto e quão largo.
+@derive(Copy)
+priv struct Finger { a: f32, tall: f32, wide: f32 }
+
+priv fn finger(i: u64) -> Finger {
+    let a = (i.to_f32() + 0.62 * (hash(i, 1u32) - 0.5)) / FINGERS.to_f32() * std.f32.TAU
+    Finger { a, tall: 0.45 + 0.55 * hash(i, 2u32), wide: 0.070 + 0.030 * hash(i, 3u32) }
+}
+
+priv fn wrap(a: f32) -> f32 {
+    let x = a
+    if x > std.f32.PI { x -= std.f32.TAU }
+    if x < -std.f32.PI { x += std.f32.TAU }
+    x
+}
+
+/// Estado da coroa num instante. Depende só do tempo, então qualquer quadro pode ser desenhado sozinho.
+@derive(Copy)
+priv struct Splash {
+    tau: f32       // tempo desde o toque
+    amp: f32       // 0 sem coroa, 1 coroa viva
+    ring: f32      // raio da base da parede
+    tall: f32      // altura média da parede
+    lean: f32      // quanto a parede abre para fora
+    deep: f32      // fundo da cova
+    grow: f32      // quanto os dedos já saíram
+    jet: f32       // altura da coluna central
+}
+
+priv fn splash_at(t: f32) -> Splash {
+    let tau = std.f32.max(t - HIT, 0.0)
+    let life = tau / 2.05
+    let arc = std.f32.max(0.0, 4.0 * life * (1.0 - life))
+    let tall = 0.80 * std.f32.pow(arc, 0.85)
+    // A espessura só some quando a parede já está quase no nível do líquido.
+    let amp = soft(0.0, 0.16, tau) * soft(0.0, 0.26, tall + 0.26 * (1.0 - soft(0.2, 0.6, tau)))
+    Splash {
+        tau, amp, tall
+        ring: 0.20 + 0.66 * std.f32.sqrt(ui.clamp01(tau / 1.5)) + 0.10 * soft(1.3, 2.2, tau)
+        lean: 0.20 + 0.16 * soft(0.2, 1.6, tau)
+        deep: 0.30 * soft(0.0, 0.5, tau) * (1.0 - soft(1.25, 2.0, tau))
+        grow: soft(0.25, 1.0, tau) * (1.0 - 0.75 * soft(1.35, 2.0, tau))
+        jet: 0.98 * soft(1.75, 2.75, tau) * (1.0 - 0.30 * soft(2.9, 3.5, tau))
+    }
+}
+
+/// Dedos somados num ângulo: 0 entre eles, até 1 na ponta.
+priv fn finger_sum(a: f32) -> f32 {
+    let f: f32 = 0.0
+    let slot = a / std.f32.TAU * FINGERS.to_f32()
+    let base = std.f32.floor(slot).to_i64()
+    for k in 0..4 {
+        let i = ((base - 1 + k.to_i64() + 2 * FINGERS.to_i64()) % FINGERS.to_i64()).to_u64()
+        let q = finger(i)
+        let d = wrap(a - q.a) / q.wide
+        f = std.f32.max(f, q.tall * std.f32.exp(-d * d))
+    }
+    f
+}
+
+priv fn wall_top(s: Splash, a: f32, f: f32) -> f32 {
+    let sway = 0.05 * std.f32.sin(2.0 * a + 1.0) + 0.04 * std.f32.sin(5.0 * a + 2.0)
+    s.tall * (0.74 + sway + 0.52 * f * s.grow)
+}
+
+/// Meio da parede: raio e altura a uma fração `h` da altura.
+priv fn wall_mid(s: Splash, top: f32, y: f32) -> f32 {
+    s.ring + s.lean * y + 0.16 * y * y / std.f32.max(top, 0.2)
+}
+
+priv fn ripples(s: Splash, r: f32, a: f32) -> f32 {
+    if s.tau <= 0.0 { return 0.0 }
+    let front = s.ring + 0.15 + 1.30 * s.tau
+    let near = soft(s.ring + 0.02, s.ring + 0.45, r)
+    let far = 1.0 - soft(front - 0.55, front, r)
+    let wob = 0.05 * std.f32.sin(3.0 * a + 0.7) + 0.03 * std.f32.sin(7.0 * a)
+    let phase = 11.5 * (r + wob * 0.6) - 9.0 * s.tau
+    let fade = std.f32.exp(-r * r / 4.6)
+    0.070 * near * far * fade * std.f32.sin(phase) * soft(0.0, 0.3, s.tau)
+}
+
+/// O ponto da superfície: `ring` conta os anéis do centro para fora.
+priv fn surface(s: Splash, q: f32, a: f32) -> bloodshot.V3 {
+    let f = finger_sum(a)
+    let lip = 0.030 * s.amp
+    let foot = 0.15 * s.amp * ui.clamp01(s.tall * 3.0)      // onde a curva do pé vira parede
+    let top = std.f32.max(wall_top(s, a, f), foot + 0.001)
+    let bowl_end = BOWL.to_f32()
+    let wall_end = (BOWL + WALL).to_f32()
+    let spread: f32 = 0.12
+    let r: f32 = 0.0
+    let y: f32 = 0.0
+    if q <= bowl_end {
+        // Cova: fundo liso que sobe até encostar na parede de dentro. A coluna central nasce aqui.
+        let u = q / bowl_end
+        let ri = wall_mid(s, top, foot) - lip - 0.06 * s.amp
+        r = std.f32.max(0.0015, ri * std.f32.pow(u, 1.25))
+        let x = r / ri
+        let p = std.num.clamp<f32>(1.3 * ri / (foot + s.deep + 0.02), 2.0, 9.0)
+        y = -s.deep + (foot + s.deep) * std.f32.pow(x, p)
+        let c = r / (0.052 + 0.028 * s.jet)
+        y += s.jet * (0.86 / (1.0 + c * c * c * c) + 0.14 * std.f32.exp(-r * r / 0.05)) * (1.0 - soft(0.7, 1.0, x))
+        // Ondinha que sobra dentro do anel depois que a coroa cai.
+        y += 0.030 * soft(1.9, 2.5, s.tau) * std.f32.sin(11.5 * r - 9.0 * s.tau) * soft(0.15, 0.4, r) * (1.0 - soft(0.75, 1.0, x))
+    } else if q <= wall_end {
+        // Parede: sobe por dentro, dobra na borda grossa, desce por fora.
+        let b = (q - bowl_end) / WALL.to_f32()
+        let bead = lip * (1.05 + 0.85 * f * s.grow)
+        if b > 0.40 && b < 0.60 {
+            let g = (b - 0.40) / 0.20 * std.f32.PI
+            r = wall_mid(s, top, top) - bead * std.f32.cos(g)
+            y = top + bead * std.f32.sin(g)
+        } else {
+            let inner = b <= 0.40
+            let w = if inner { b / 0.40 } else { (1.0 - b) / 0.40 }
+            y = foot + (top - foot) * w
+            let thin = lip * 0.55 + 0.06 * s.amp * std.f32.exp(-(y - foot) / 0.09)
+            // A borda engrossa perto do topo: a tinta se junta ali.
+            let thick = thin + (bead - lip * 0.55) * soft(0.72, 1.0, w)
+            r = wall_mid(s, top, y) + (if inner { -thick } else { thick })
+        }
+    } else {
+        // Líquido em volta: curva do pé e ondas até o horizonte.
+        let u = (q - wall_end) / POOL.to_f32()
+        let start = wall_mid(s, top, foot) + lip * 0.55 + 0.06 * s.amp
+        r = start + 5.0 * u * (0.25 + 0.75 * u) + (FAR - 5.0) * std.f32.pow(u, 9.0)
+        y = foot * std.f32.exp(-(r - start) / spread) + ripples(s, r, a)
+    }
+    v(r * std.f32.cos(a), y, r * std.f32.sin(a))
+}
+
+@derive(Copy)
+priv struct Pool { rings: u64 }
+
+impl bloodshot.PatchSource for Pool {
+    fn sample_vertex(p: Pool, index: u64, t_ns: u64) -> bloodshot.PatchVertex {
+        let s = splash_at(secs(t_ns))
+        let q = (index / (TURN + 1)).to_f32()
+        let a = (index % (TURN + 1) % TURN).to_f32() / TURN.to_f32() * std.f32.TAU
+        let point = surface(s, q, a)
+        let e: f32 = 0.35
+        let last = (p.rings - 1).to_f32()
+        let dq = surface(s, std.f32.min(q + e, last), a).sub(surface(s, std.f32.max(q - e, 0.0), a))
+        let da: f32 = 0.004
+        let dt = surface(s, q, a + da).sub(surface(s, q, a - da))
+        let n = dt.cross(dq)
+        let len = n.length()
+        let normal = if s.tau <= 0.0 || q < 1.0 || !(len > 0.00000001) { v(0.0, 1.0, 0.0) } else { n.mul(1.0 / len) }
+        bloodshot.PatchVertex { point, normal }
+    }
+}
+
+priv fn pool_mesh() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let rings = BOWL + WALL + POOL + 1
+    let src = Pool { rings }
+    let row = TURN + 1
+    for i in 0..(rings * row) {
+        let p = bloodshot.PatchSource.sample_vertex(src, i, 0)
+        m.vertex(p.point, p.normal, (i % row).to_f32() / TURN.to_f32(), (i / row).to_f32() / rings.to_f32())
+    }
+    for j in 0..(rings - 1) {
+        for i in 0..TURN {
+            let a = j * row + i
+            // Horário visto de cima no plano XZ = face para cima.
+            m.triangle(a, a + 1, a + row)
+            m.triangle(a + 1, a + row + 1, a + row)
+        }
+    }
+    m
+}
+
+/// Cor da superfície: verniz vermelho na cova e na coroa, grafite em volta, com a mistura em língua.
+priv fn pool_paint(t: f32) -> Vec<bloodshot.Paint3D> {
+    let s = splash_at(t)
+    let red = v(0.92, 0.030, 0.014)
+    let dark = v(0.0060, 0.0062, 0.0090)
+    let rings = BOWL + WALL + POOL + 1
+    let out = Vec.with_capacity<bloodshot.Paint3D>(rings * (TURN + 1))
+    let noise = bloodshot.Noise { seed: 5u32 }
+    let born = soft(0.0, 0.10, s.tau)
+    let reach = 0.10 + 0.55 * soft(0.2, 3.0, s.tau)
+    for j in 0..rings {
+        for i in 0..(TURN + 1) {
+            let a = (i % TURN).to_f32() / TURN.to_f32() * std.f32.TAU
+            let k = 1.0
+            if j > BOWL + WALL {
+                let u = (j - BOWL - WALL).to_f32() / POOL.to_f32()
+                let r = 5.0 * u * (0.25 + 0.75 * u)
+                let tongue = 0.55 + 0.9 * noise.fbm2(std.f32.cos(a) * 2.2, std.f32.sin(a) * 2.2, 3u32)
+                k = 1.0 - soft(reach * tongue * 0.55, reach * tongue + 0.05, r)
+            }
+            out.push(bloodshot.Paint3D { tint: dark.lerp(red, k * born), source: v(0.0, 0.0, 0.0) })
+        }
+    }
+    out
+}
+
+/// Um respingo: solta da ponta de um dedo e segue em queda livre.
+priv fn bead_at(i: u64, t: f32) -> Option<(bloodshot.V3, f32)> {
+    let kind = i / FINGERS
+    let q = finger(i % FINGERS)
+    let free = 0.62 + 0.42 * hash(i, 4u32) + 0.10 * kind.to_f32()
+    let tau = t - HIT
+    if tau < 0.30 { return .None }
+    let s = splash_at(std.f32.min(t, HIT + free))
+    let f = finger_sum(q.a)
+    let top = wall_top(s, q.a, f)
+    let size = if kind == 0 { 0.050 + 0.030 * hash(i, 5u32) } else { 0.018 + 0.020 * hash(i, 6u32) }
+    let r0 = wall_mid(s, top, top)
+    let y0 = top + size * 0.35
+    let past = std.f32.max(tau - free, 0.0)
+    if kind > 0 && past <= 0.0 { return .None }
+    let out = 0.26 + 0.24 * hash(i, 7u32) + 0.10 * kind.to_f32()
+    let up = 0.34 + 0.34 * hash(i, 8u32) + 0.10 * kind.to_f32()
+    let r = r0 + out * past
+    let y = y0 + up * past - 0.5 * G * past * past
+    if y < -0.15 { return .None }
+    let a = q.a + (if kind == 0 { 0.0 } else { 0.16 * (hash(i, 9u32) - 0.5) }) * ui.clamp01(past * 3.0)
+    let grown = size * (if kind == 0 { soft(0.30, 0.75, tau) } else { 1.0 })
+    if grown < 0.004 { return .None }
+    .Some((v(r * std.f32.cos(a), y, r * std.f32.sin(a)), grown))
+}
+
+priv fn drop_pose(t: f32) -> bloodshot.Transform3D {
+    let y = DROP_R + 0.70 * (HIT - t) + 0.5 * G * (HIT * HIT - t * t) - 0.0
+    let wobble = 0.05 * std.f32.sin(t * 9.0)
+    let tall = 1.05 + wobble
+    let side = 1.0 / std.f32.sqrt(tall)
+    bloodshot.Transform3D.at(v(0.0, y, 0.0)).scaled(side, tall, side)
+}
+
+/// A bolinha que a coluna central solta no fim.
+priv fn jet_ball(t: f32) -> bloodshot.Transform3D {
+    let s = splash_at(t)
+    let tau = t - HIT
+    let lift = 0.20 * soft(2.55, 3.3, tau)
+    let r = 0.105 * soft(1.95, 2.45, tau) + 0.002
+    bloodshot.Transform3D.at(v(0.0, s.jet + 0.02 + lift, 0.0)).scaled(r, r * (1.0 + 0.10 * std.f32.cos(tau * 8.0)), r)
+}
+
+@derive(Copy)
+pub struct Studio {
+    priv exposure: f32
+    priv red: f32
+    priv white: f32
+    priv pool: bloodshot.DynamicMesh3D
+    priv ball: bloodshot.MeshId
+    priv card: bloodshot.MeshId
+}
+
+priv fn camera(t: f32) -> bloodshot.Camera3D {
+    let u = bloodshot.ease_at(bloodshot.Ease.Bezier { x1: 0.35, y1: 0.0, x2: 0.35, y2: 1.0 }, ui.clamp01(t / 4.0))
+    let yaw = (-9.0 + 18.0 * u) * std.f32.PI / 180.0
+    let rise = (17.0 + 3.0 * u) * std.f32.PI / 180.0
+    let dist = 13.6 - 0.9 * u
+    let aim = v(0.0, 0.42, 0.0)
+    let eye = aim.add(v(std.f32.sin(yaw) * std.f32.cos(rise), std.f32.sin(rise), std.f32.cos(yaw) * std.f32.cos(rise)).mul(dist))
+    bloodshot.Camera3D.photograph(eye, aim, dist - 0.6, 0.24, 0.50, 8.0)
+}
+
+priv fn expose(d: Studio, mut s: bloodshot.Scene3D, t_ns: u64, t: f32, t1: f32) {
+    s.begin_shutter(camera(t), camera(t1), bloodshot.Trace3D {
+        spp: 64u32, bounces: 5u32, denoise_passes: 3u32, coverage_filter: 0.62
+        environment: v(0.004, 0.003, 0.004), exposure: d.exposure
+    })
+    let liquid = bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.10, base_ior: 1.5, clearcoat: 1.0, coat_roughness: 0.035, coat_ior: 1.55 }
+    s.dynamic_instance(d.pool, Pool { rings: BOWL + WALL + POOL + 1 }, t_ns, bloodshot.Transform3D {}, liquid)
+    let paint = pool_paint(t)
+    s.dynamic_paint(d.pool, paint.view_of())
+    let lacquer = bloodshot.Material3D { albedo: v(0.92, 0.030, 0.014), roughness: 0.10, base_ior: 1.5, clearcoat: 1.0, coat_roughness: 0.035, coat_ior: 1.55 }
+    if t < HIT + 0.55 {
+        s.moving_instance(d.ball, drop_pose(t).scaled(DROP_R, DROP_R, DROP_R), drop_pose(t1).scaled(DROP_R, DROP_R, DROP_R), lacquer.clone())
+    }
+    if t > HIT + 1.95 { s.moving_instance(d.ball, jet_ball(t), jet_ball(t1), lacquer.clone()) }
+    for i in 0..(3 * FINGERS) {
+        if bead_at(i, t) is .Some(b) {
+            let c = if bead_at(i, t1) is .Some(z) { z } else { b }
+            s.moving_instance(d.ball, bloodshot.Transform3D.at(b.0).scaled(b.1, b.1, b.1), bloodshot.Transform3D.at(c.0).scaled(c.1, c.1, c.1), lacquer.clone())
+        }
+    }
+    // Contraluz vermelha viva: painel macio atrás, que também se deita no líquido como reflexo.
+    let eye = camera(t).eye
+    let side = v(eye.z, 0.0, -eye.x).unit()
+    let away = v(-eye.x, 0.0, -eye.z).unit()
+    s.silk(d.card, away.mul(9.0).add(v(0.0, 3.5, 0.0)), side.mul(8.6), v(0.0, 4.6, 0.0), v(2.9, 0.105, 0.045).mul(d.red))
+    // Halo visível no fundo, fraco: separa a coroa do preto e dá fundo para a manchete.
+    s.diffuser(d.card, away.mul(100.0).add(v(0.0, 6.0, 0.0)), side.mul(150.0), v(0.0, 42.0, 0.0), v(0.060, 0.004, 0.006).mul(d.red))
+    // Luz de frente, grande e branca: mostra a cor do verniz, para não virar silhueta escura.
+    s.silk(d.card, v(-3.4, 7.5, 8.5), v(5.0, 0.0, 2.0), v(1.0, 3.2, -3.2), v(14.0, 13.7, 13.4).mul(d.white))
+    // Brilho branco: tira alta à esquerda e fio fino à direita.
+    s.silk(d.card, v(-4.6, 4.6, 3.2), v(0.9, 0.0, 1.3), v(1.6, 4.2, -1.1), v(40.0, 39.4, 38.5).mul(d.white))
+    s.silk(d.card, v(4.4, 3.2, -2.6), v(0.35, 0.0, 0.6), v(-0.5, 4.6, 0.3), v(44.0, 43.0, 42.0).mul(d.white))
+}
+
+impl bloodshot.Painter for Studio {
+    fn draw(d: Studio, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("gota", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let t = bloodshot.secs(sample.t_ns)
+            expose(d, mut stage.scene3d, sample.t_ns, t, t + stage.shutter_s)
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
+                log_contrast: 1.04, bloom_threshold: 1.4, bloom_intensity: 0.06
+                bloom_radius_px: 22.0, vignette: 0.12
+            })
+        }
+    }
+}
+
+priv fn film(exposure: f32, red: f32, white: f32) -> bloodshot.Scene<Studio> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let first = pool_paint(0.0)
+    let studio = Studio {
+        exposure, red, white
+        pool: g.painted_dynamic_mesh(pool_mesh(), first.view_of(), false)?
+        ball: g.add(bloodshot.Mesh3D.icosphere(1.0, 5))
+        card: g.add(bloodshot.Mesh3D.panel())
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Queda")
+    seq.seek(bloodshot.ms(700))
+    let _ = seq.beat("Coroa")
+    seq.seek(bloodshot.ms(2600))
+    let _ = seq.beat("Coluna")
+    seq.seek(bloodshot.ms(FILM_MS))
+    bloodshot.Scene<Studio> {
+        title: "Gota de verniz (vertical)", duration_ns: bloodshot.ms(FILM_MS), rig: move studio, geometry: move g
+        spec: bloodshot.CanvasSpec { fps: bloodshot.Fps(30u32), deep: true, ..bloodshot.CanvasSpec.hd1080p60().with_size_px(bloodshot.EvenPx(1080u32), bloodshot.EvenPx(1920u32)) }
+        tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+@derive(Copy)
+priv struct Settings { exposure: f32, red: f32, white: f32 }
+
+priv fn bind_controls(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> {
+    try {
+        let e = p.float(bloodshot.FloatParam { name: "exposure", domain: .Look, initial: 1.3, min: 0.1, max: 8.0, help: "Exposure of the plate" })?
+        let r = p.float(bloodshot.FloatParam { name: "red", domain: .Look, initial: 1.0, min: 0.0, max: 8.0, help: "Strength of the red back light" })?
+        let w = p.float(bloodshot.FloatParam { name: "white", domain: .Look, initial: 1.0, min: 0.0, max: 8.0, help: "Strength of the white strips" })?
+        .Ok(Settings { exposure: e.to_f32(), red: r.to_f32(), white: w.to_f32() })
+    } catch { e => .Err(e) }
+}
+
+priv fn build_film(s: Settings) -> Result<bloodshot.Scene<Studio>, bloodshot.Error> {
+    try { .Ok(film(s.exposure, s.red, s.white)?) } catch { e => .Err(e) }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        bloodshot.run_parametric_cli(std.os.args(), bind_controls, build_film)
+    }
+}

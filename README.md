@@ -35,6 +35,7 @@ Este kit serve para você transformar um momento difícil de filmar em uma cena 
 - **[Instalador para Linux](scripts/instalar.sh)**: põe o Bloodshot numa pasta só, sem senha de administrador, e testa no fim.
 - **[Verificador de pé](scripts/pe_firme.py)**: acha o pé que escorrega quando o personagem anda.
 - **[Montanha no caderno](filmes/montanha_caderno.blood)**: o código da cena do nosso teste completo ([vídeo](prova/montanha-caderno.mp4)).
+- **Cenas em pé, para Shorts**: a [montanha](filmes/montanha_vertical.blood) ([vídeo](prova/montanha-vertical.mp4), 5 s) e a [gota de verniz](filmes/gota_vertical.blood) ([vídeo](prova/gota-vertical.mp4), 4 s). A gota foi feita com formas animadas, sem simulação de líquido.
 - **[Boneco andando](filmes/passos_blender.py)**: a mesma caminhada errada e certa, para você ver a diferença ([vídeo](prova/caminhada-lado-a-lado.mp4)).
 - **[A mesma cena no Blender](comparativo/xicara_blender.py)** e o **[medidor](scripts/medir.py)**: para comparar os dois no seu computador.
 - **[Playbook](PLAYBOOK.md)** e **[testes](testes/test_kit.py)**: como montar tudo do zero e conferir.
