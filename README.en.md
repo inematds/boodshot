@@ -1,5 +1,7 @@
 # Bloodshot in Practice
 
+[![Bloodshot in Practice](guia/assets/banner-en.jpg)](https://inematds.github.io/boodshot/guia/en/)
+
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
 ## What it is
