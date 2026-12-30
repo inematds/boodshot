@@ -1,0 +1,55 @@
+{
+ "data": "2026-12-29",
+ "maquina": "Linux aarch64, 20 núcleos",
+ "cena": "xícara (Celadon), com borrão de movimento",
+ "res": "1920x1080",
+ "amostras": 48,
+ "casos": {
+  "bloodshot-gpu": {
+   "aparelho": "Vulkan NVIDIA GB10 (580.178.04)",
+   "denoiser": "do próprio motor",
+   "parede_s": 19.58,
+   "por_quadro_s": [
+    2.235,
+    2.273,
+    2.301,
+    2.351,
+    2.375,
+    2.436,
+    2.526
+   ],
+   "mediana_s": 2.351
+  },
+  "blender-cpu": {
+   "aparelho": "CPU",
+   "versao": "4.0.2",
+   "denoiser": "nenhum",
+   "parede_s": 65.66,
+   "por_quadro_s": [
+    22.009,
+    22.557
+   ],
+   "mediana_s": 22.283
+  },
+  "bloodshot-cpu": {
+   "aparelho": "CPU",
+   "denoiser": "do próprio motor",
+   "parede_s": 44.68,
+   "por_quadro_s": [
+    14.618,
+    15.275
+   ],
+   "mediana_s": 14.947
+  },
+  "blender-gpu": {
+   "rodou": false,
+   "motivo": "o Blender 4.0.2 do Ubuntu arm64 não tem o núcleo pronto para esta GPU e falhou ao compilar um, com e sem o nvcc da máquina"
+  }
+ },
+ "observacoes": [
+  "CPU: 3 quadros por motor, mediana dos 2 últimos; GPU: 8 quadros, mediana dos 7 últimos",
+  "os dois foram medidos um de cada vez, com a máquina sem outro render",
+  "o tempo do Blender inclui gravar o PNG; o do Bloodshot inclui codificar o vídeo",
+  "o Blender ficou sem removedor de ruído (não vem neste pacote); o Bloodshot usa o dele"
+ ]
+}
